@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Lena Blockwood",
+  "seed": 500,
+  "style": "chibi",
+  "theme": "worker",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.252,
+    "gender": 0.155,
+    "muscle": 0.393,
+    "fat": 0.101,
+    "headScale": 0.985,
+    "roundness": 0.586,
+    "legLength": -0.178,
+    "skin": "#4a2c1d"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#3f7a4a",
+    "mouth": "open",
+    "brows": "none",
+    "browColor": "#1a1a1a",
+    "blush": false,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "head": {
+      "id": "hardhat",
+      "color": "#ff7a00",
+      "color2": "#ff7a00"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#2e4a6e",
+      "color2": "#f2c200"
+    },
+    "top": {
+      "id": "tee",
+      "color": "#9aa3ab",
+      "color2": "#f2c200"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#3b3b3b",
+      "color2": "#ff7a00"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#9aa3ab",
+      "color2": "#f2c200"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#2e4a6e",
+      "color2": "#f2c200"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#9aa3ab",
+      "color2": "#c8ff00"
+    },
+    "armor": {
+      "id": "hivis",
+      "color": "#c8ff00",
+      "color2": "#f2c200"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#9aa3ab",
+      "color2": "#f2c200"
+    },
+    "back": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#ff7a00"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#2e4a6e",
+      "color2": "#c8ff00"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#7a5532",
+      "color2": "#3a2a1a"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

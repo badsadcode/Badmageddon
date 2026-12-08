@@ -1,0 +1,44 @@
+{
+  "generator": "BadCharacters",
+  "made": "2026-12-08T22:27:03.259Z",
+  "options": {
+    "count": 1,
+    "seed": 900,
+    "styles": [
+      "chibi"
+    ],
+    "races": [
+      "human"
+    ],
+    "theme": "casual",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "Fall",
+      "FallLand",
+      "Punch",
+      "KickRightMid",
+      "HitTorsoFront",
+      "DeathForward"
+    ],
+    "categories": [],
+    "recipes": true
+  },
+  "characters": [
+    {
+      "file": "001_gus-rigsby.glb",
+      "name": "Gus Rigsby",
+      "seed": 900,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.295,
+      "triangles": 2600,
+      "clips": 11,
+      "kb": 252
+    }
+  ]
+}

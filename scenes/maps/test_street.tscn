@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="8_ped"]
 [ext_resource type="PackedScene" path="res://scenes/env/daylight.tscn" id="9_daylight"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/002_kit-elbows.glb" id="m_kit"]
 
 [sub_resource type="StandardMaterial3D" id="grass"]
 albedo_color = Color(0.45, 0.7, 0.35, 1)
@@ -194,5 +195,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.64, 1.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.17, -5.5)
 ShirtColor = Color(0.95, 0.8, 0.25, 1)
 FacingDegrees = 180.0
+Model = ExtResource("m_kit")
 
 [node name="HUD" parent="." instance=ExtResource("10_hud")]

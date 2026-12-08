@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Zia Pixel",
+  "seed": 601,
+  "style": "chibi",
+  "theme": "worker",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.159,
+    "gender": 0.958,
+    "muscle": 0.021,
+    "fat": 0.399,
+    "headScale": 0.989,
+    "roundness": 0.641,
+    "legLength": 0.389,
+    "skin": "#6b4029"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#3f7a4a",
+    "mouth": "smile",
+    "brows": "none",
+    "browColor": "#a0522d",
+    "blush": true,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#8c8c8c",
+      "color2": "#8c8c8c"
+    },
+    "head": {
+      "id": "hardhat",
+      "color": "#f2c200",
+      "color2": "#ff7a00"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#f2c200"
+    },
+    "top": {
+      "id": "tee",
+      "color": "#3b3b3b",
+      "color2": "#f2c200"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#2e4a6e",
+      "color2": "#c8ff00"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#c8ff00"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#5d6d7e",
+      "color2": "#c8ff00"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#7b5e3a",
+      "color2": "#c8ff00"
+    },
+    "armor": {
+      "id": "hivis",
+      "color": "#ff7a00",
+      "color2": "#ff7a00"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#5d6d7e",
+      "color2": "#c8ff00"
+    },
+    "back": {
+      "id": "none",
+      "color": "#2e4a6e",
+      "color2": "#ff7a00"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#2e4a6e",
+      "color2": "#c8ff00"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#6e4a2a",
+      "color2": "#555a60"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

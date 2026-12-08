@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Maud Bonebridge",
+  "seed": 702,
+  "style": "chibi",
+  "theme": "worker",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.297,
+    "gender": 0.799,
+    "muscle": 0.573,
+    "fat": 0.504,
+    "headScale": 1.053,
+    "roundness": 0.708,
+    "legLength": 0.098,
+    "skin": "#b57b55"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#4a6fa5",
+    "mouth": "small",
+    "brows": "none",
+    "browColor": "#1a1a1a",
+    "blush": false,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "head": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#f2c200"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#f2c200"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#9aa3ab",
+      "color2": "#f2c200"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#5d6d7e",
+      "color2": "#f2c200"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#f2c200"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#5d6d7e",
+      "color2": "#ff7a00"
+    },
+    "hands": {
+      "id": "gloves",
+      "color": "#3b3b3b",
+      "color2": "#c8ff00"
+    },
+    "armor": {
+      "id": "hivis",
+      "color": "#c8ff00",
+      "color2": "#c8ff00"
+    },
+    "belt": {
+      "id": "belt",
+      "color": "#2e4a6e",
+      "color2": "#f2c200"
+    },
+    "back": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#ff7a00"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#3b3b3b",
+      "color2": "#c8ff00"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#5a3c22",
+      "color2": "#3a2a1a"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

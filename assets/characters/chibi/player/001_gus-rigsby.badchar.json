@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "name": "Gus Rigsby",
+  "seed": 900,
+  "style": "chibi",
+  "theme": "casual",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.295,
+    "gender": 0.215,
+    "muscle": 0.394,
+    "fat": 0.273,
+    "headScale": 1.012,
+    "roundness": 0.665,
+    "legLength": 0.094,
+    "skin": "#e8b896"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#6b4a2a",
+    "mouth": "line",
+    "brows": "none",
+    "browColor": "#6b4a2a",
+    "blush": true,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "head": {
+      "id": "cap",
+      "color": "#d98880",
+      "color2": "#d0d3d4"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#ecf0f1",
+      "color2": "#222222"
+    },
+    "top": {
+      "id": "tee",
+      "color": "#c0392b",
+      "color2": "#222222"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#2e86c1",
+      "color2": "#222222"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#e67e22",
+      "color2": "#222222"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#5d6d7e",
+      "color2": "#222222"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#222222"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#f4d03f",
+      "color2": "#f5f5f5"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#d98880",
+      "color2": "#222222"
+    },
+    "back": {
+      "id": "none",
+      "color": "#ecf0f1",
+      "color2": "#d0d3d4"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#e67e22",
+      "color2": "#f5f5f5"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#6e4a2a",
+      "color2": "#3a2a1a"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "KickRightMid",
+      "Fall",
+      "FallLand",
+      "DeathForward",
+      "HitTorsoFront"
+    ]
+  }
+}

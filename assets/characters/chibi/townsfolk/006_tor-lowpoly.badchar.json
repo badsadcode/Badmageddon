@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Tor Lowpoly",
+  "seed": 506,
+  "style": "chibi",
+  "theme": "casual",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.365,
+    "gender": 0.17,
+    "muscle": 0.534,
+    "fat": 0.525,
+    "headScale": 0.99,
+    "roundness": 0.661,
+    "legLength": 0.053,
+    "skin": "#e8b896"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#2a2a2a",
+    "mouth": "grin",
+    "brows": "none",
+    "browColor": "#1a1a1a",
+    "blush": true,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#5a3a22",
+      "color2": "#5a3a22"
+    },
+    "head": {
+      "id": "none",
+      "color": "#d98880",
+      "color2": "#f5f5f5"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#f4d03f",
+      "color2": "#f5f5f5"
+    },
+    "top": {
+      "id": "tee",
+      "color": "#7d3c98",
+      "color2": "#d0d3d4"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#c0392b",
+      "color2": "#d0d3d4"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#c0392b",
+      "color2": "#d0d3d4"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#7d3c98",
+      "color2": "#d0d3d4"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#d98880",
+      "color2": "#222222"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#f5f5f5"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#2e86c1",
+      "color2": "#222222"
+    },
+    "back": {
+      "id": "none",
+      "color": "#f4d03f",
+      "color2": "#d0d3d4"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#f4d03f",
+      "color2": "#222222"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#5a3c22",
+      "color2": "#3a2a1a"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

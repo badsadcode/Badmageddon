@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Bram Badly",
+  "seed": 405,
+  "style": "chibi",
+  "theme": "casual",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.367,
+    "gender": 0.013,
+    "muscle": 0.061,
+    "fat": 0.174,
+    "headScale": 0.994,
+    "roundness": 0.574,
+    "legLength": -0.151,
+    "skin": "#4a2c1d"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#3f7a4a",
+    "mouth": "small",
+    "brows": "none",
+    "browColor": "#8a6a3a",
+    "blush": false,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#8a5a2b",
+      "color2": "#8a5a2b"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#8a5a2b",
+      "color2": "#8a5a2b"
+    },
+    "head": {
+      "id": "none",
+      "color": "#f4d03f",
+      "color2": "#d0d3d4"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#d0d3d4"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#1e8449",
+      "color2": "#d0d3d4"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#ecf0f1",
+      "color2": "#222222"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#ecf0f1",
+      "color2": "#f5f5f5"
+    },
+    "feet": {
+      "id": "boots",
+      "color": "#c0392b",
+      "color2": "#222222"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#2e86c1",
+      "color2": "#222222"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#d98880",
+      "color2": "#d0d3d4"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#1e8449",
+      "color2": "#222222"
+    },
+    "back": {
+      "id": "none",
+      "color": "#34495e",
+      "color2": "#d0d3d4"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#222222"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#7a5532",
+      "color2": "#3a2a1a"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

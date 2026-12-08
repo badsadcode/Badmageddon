@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Wren Rigsby",
+  "seed": 304,
+  "style": "chibi",
+  "theme": "casual",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.237,
+    "gender": 0.06,
+    "muscle": 0.002,
+    "fat": 0.372,
+    "headScale": 0.943,
+    "roundness": 0.706,
+    "legLength": -0.206,
+    "skin": "#e8b896"
+  },
+  "face": {
+    "eyes": "round",
+    "iris": "#7a8a9a",
+    "mouth": "frown",
+    "brows": "none",
+    "browColor": "#8a6a3a",
+    "blush": false,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#8a5a2b",
+      "color2": "#8a5a2b"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#8a5a2b",
+      "color2": "#8a5a2b"
+    },
+    "head": {
+      "id": "none",
+      "color": "#2e86c1",
+      "color2": "#222222"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#c0392b",
+      "color2": "#f5f5f5"
+    },
+    "top": {
+      "id": "tank",
+      "color": "#2e86c1",
+      "color2": "#d0d3d4"
+    },
+    "bottom": {
+      "id": "shorts",
+      "color": "#5d6d7e",
+      "color2": "#d0d3d4"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#222222"
+    },
+    "feet": {
+      "id": "sneakers",
+      "color": "#ecf0f1",
+      "color2": "#f5f5f5"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#c0392b",
+      "color2": "#222222"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#1e8449",
+      "color2": "#f5f5f5"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#ecf0f1",
+      "color2": "#f5f5f5"
+    },
+    "back": {
+      "id": "backpack",
+      "color": "#1e8449",
+      "color2": "#d0d3d4"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#d0d3d4"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#6e4a2a",
+      "color2": "#d8cfb8"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

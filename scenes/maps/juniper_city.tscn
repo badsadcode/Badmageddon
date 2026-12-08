@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/bin.tscn" id="9_bin"]
 [ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="10_crate"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="11_ped"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/004_wren-rigsby.glb" id="m_wren2"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/006_tor-lowpoly.glb" id="m_tor2"]
 
 [node name="JuniperCity" type="Node3D"]
 
@@ -56,5 +58,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 0.95, 31)
 [node name="Bystander" parent="Loose" instance=ExtResource("11_ped")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.3, 22)
 ShirtColor = Color(0.95, 0.8, 0.25, 1)
+Model = ExtResource("m_wren2")
+
+[node name="Stroller" parent="Loose" instance=ExtResource("11_ped")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0.3, 12)
+Model = ExtResource("m_tor2")
+PatrolOffset = Vector3(0, 0, 20)
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]

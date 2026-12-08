@@ -1,0 +1,72 @@
+{
+  "generator": "BadCharacters",
+  "made": "2026-12-08T22:26:32.906Z",
+  "options": {
+    "count": 3,
+    "seed": 500,
+    "styles": [
+      "chibi"
+    ],
+    "races": [
+      "human"
+    ],
+    "theme": "worker",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "WalkOld",
+      "WalkScared",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront",
+      "Punch",
+      "SitIdle",
+      "Talk"
+    ],
+    "categories": [],
+    "recipes": true
+  },
+  "characters": [
+    {
+      "file": "001_lena-blockwood.glb",
+      "name": "Lena Blockwood",
+      "seed": 500,
+      "style": "chibi",
+      "race": "human",
+      "theme": "worker",
+      "height": 1.252,
+      "triangles": 3000,
+      "clips": 15,
+      "kb": 352
+    },
+    {
+      "file": "002_zia-pixel.glb",
+      "name": "Zia Pixel",
+      "seed": 601,
+      "style": "chibi",
+      "race": "human",
+      "theme": "worker",
+      "height": 1.159,
+      "triangles": 3024,
+      "clips": 15,
+      "kb": 352
+    },
+    {
+      "file": "003_maud-bonebridge.glb",
+      "name": "Maud Bonebridge",
+      "seed": 702,
+      "style": "chibi",
+      "race": "human",
+      "theme": "worker",
+      "height": 1.297,
+      "triangles": 2832,
+      "clips": 15,
+      "kb": 343
+    }
+  ]
+}

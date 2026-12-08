@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Kit Elbows",
+  "seed": 102,
+  "style": "chibi",
+  "theme": "casual",
+  "body": {
+    "race": "human",
+    "shape": {},
+    "height": 1.198,
+    "gender": 0.093,
+    "muscle": 0.544,
+    "fat": 0.314,
+    "headScale": 1.053,
+    "roundness": 0.577,
+    "legLength": -0.185,
+    "skin": "#f3d2b8"
+  },
+  "face": {
+    "eyes": "tall",
+    "iris": "#7a8a9a",
+    "mouth": "small",
+    "brows": "none",
+    "browColor": "#4a3222",
+    "blush": true,
+    "nose": true,
+    "ears": false
+  },
+  "outfit": {
+    "hair": {
+      "id": "none",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "beard": {
+      "id": "none",
+      "color": "#1e1611",
+      "color2": "#1e1611"
+    },
+    "head": {
+      "id": "beanie",
+      "color": "#2e86c1",
+      "color2": "#f5f5f5"
+    },
+    "mask": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#222222"
+    },
+    "top": {
+      "id": "longsleeve",
+      "color": "#d98880",
+      "color2": "#222222"
+    },
+    "bottom": {
+      "id": "pants",
+      "color": "#34495e",
+      "color2": "#222222"
+    },
+    "legs": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#d0d3d4"
+    },
+    "feet": {
+      "id": "sneakers",
+      "color": "#e67e22",
+      "color2": "#f5f5f5"
+    },
+    "hands": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#222222"
+    },
+    "armor": {
+      "id": "none",
+      "color": "#5d6d7e",
+      "color2": "#d0d3d4"
+    },
+    "belt": {
+      "id": "none",
+      "color": "#ecf0f1",
+      "color2": "#d0d3d4"
+    },
+    "back": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#d0d3d4"
+    },
+    "neck": {
+      "id": "none",
+      "color": "#7d3c98",
+      "color2": "#d0d3d4"
+    },
+    "prop": {
+      "id": "none",
+      "color": "#5a3c22",
+      "color2": "#d8cfb8"
+    }
+  },
+  "rig": {
+    "restPose": "T"
+  },
+  "mesh": {
+    "detail": "medium",
+    "shading": "smooth",
+    "morphs": false,
+    "upperLayers": false,
+    "splitGarments": false,
+    "lods": false,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Punch",
+      "Sprint",
+      "WalkOld",
+      "WalkScared",
+      "SitIdle",
+      "Talk",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront"
+    ]
+  }
+}

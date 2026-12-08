@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/cone.tscn" id="2_cone"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="3_ped"]
 [ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="4_crate"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/workers/001_lena-blockwood.glb" id="m_lena"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/workers/002_zia-pixel.glb" id="m_zia"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/workers/003_maud-bonebridge.glb" id="m_maud"]
 
 [node name="RoadWorkers" type="Node3D"]
 
@@ -31,14 +34,18 @@ position = Vector3(-5.6, 0.61, 0.4)
 position = Vector3(-3.5, 0, 0)
 ShirtColor = Color(1, 0.5, 0.1, 1)
 FacingDegrees = 90.0
+Model = ExtResource("m_lena")
 
 [node name="WorkerSupervising" parent="." instance=ExtResource("3_ped")]
 position = Vector3(4, 0, 0.3)
 ShirtColor = Color(1, 0.55, 0.15, 1)
 FacingDegrees = -90.0
+Model = ExtResource("m_zia")
+IdleClip = "Talk"
 
 [node name="WorkerStrolling" parent="." instance=ExtResource("3_ped")]
 position = Vector3(-2, 0, 1.9)
 ShirtColor = Color(0.95, 0.45, 0.05, 1)
 PatrolOffset = Vector3(4, 0, 0)
 WalkSpeed = 0.8
+Model = ExtResource("m_maud")

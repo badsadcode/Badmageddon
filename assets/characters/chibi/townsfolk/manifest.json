@@ -1,0 +1,109 @@
+{
+  "generator": "BadCharacters",
+  "made": "2026-12-08T22:26:25.400Z",
+  "options": {
+    "count": 6,
+    "seed": 1,
+    "styles": [
+      "chibi"
+    ],
+    "races": [
+      "human"
+    ],
+    "theme": "casual",
+    "clips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Sprint",
+      "Jump",
+      "WalkOld",
+      "WalkScared",
+      "IdleScared",
+      "DeathForward",
+      "DeathBackward",
+      "GetUpFromBack",
+      "GetUpFromFront",
+      "HitTorsoFront",
+      "Punch",
+      "SitIdle",
+      "Talk"
+    ],
+    "categories": [],
+    "recipes": true
+  },
+  "characters": [
+    {
+      "file": "001_tor-rigsby.glb",
+      "name": "Tor Rigsby",
+      "seed": 1,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.25,
+      "triangles": 2648,
+      "clips": 15,
+      "kb": 328
+    },
+    {
+      "file": "002_kit-elbows.glb",
+      "name": "Kit Elbows",
+      "seed": 102,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.198,
+      "triangles": 2624,
+      "clips": 15,
+      "kb": 326
+    },
+    {
+      "file": "003_wren-quadsworth.glb",
+      "name": "Wren Quadsworth",
+      "seed": 203,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.096,
+      "triangles": 2648,
+      "clips": 15,
+      "kb": 325
+    },
+    {
+      "file": "004_wren-rigsby.glb",
+      "name": "Wren Rigsby",
+      "seed": 304,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.237,
+      "triangles": 2816,
+      "clips": 15,
+      "kb": 334
+    },
+    {
+      "file": "005_bram-badly.glb",
+      "name": "Bram Badly",
+      "seed": 405,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.367,
+      "triangles": 2456,
+      "clips": 15,
+      "kb": 321
+    },
+    {
+      "file": "006_tor-lowpoly.glb",
+      "name": "Tor Lowpoly",
+      "seed": 506,
+      "style": "chibi",
+      "race": "human",
+      "theme": "casual",
+      "height": 1.365,
+      "triangles": 2600,
+      "clips": 15,
+      "kb": 327
+    }
+  ]
+}

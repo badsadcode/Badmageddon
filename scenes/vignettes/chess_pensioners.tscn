@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/props/chair.tscn" id="2_chair"]
 [ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="3_ped"]
 [ext_resource type="PackedScene" path="res://scenes/props/bin.tscn" id="4_bin"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/003_wren-quadsworth.glb" id="m_wren"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/005_bram-badly.glb" id="m_bram"]
 
 [node name="ChessPensioners" type="Node3D"]
 
@@ -24,6 +26,9 @@ FacingDegrees = -30.0
 WalkSpeed = 0.7
 RunSpeed = 2.8
 Health = 60.0
+Model = ExtResource("m_wren")
+IdleClip = "Talk"
+WalkClip = "WalkOld"
 
 [node name="PensionerPurple" parent="." instance=ExtResource("3_ped")]
 position = Vector3(-0.75, 0, 0.75)
@@ -33,6 +38,8 @@ FacingDegrees = 150.0
 WalkSpeed = 0.7
 RunSpeed = 3.2
 Health = 60.0
+Model = ExtResource("m_bram")
+WalkClip = "WalkOld"
 
 [node name="Bin" parent="." instance=ExtResource("4_bin")]
 position = Vector3(1.6, 0, 0.9)

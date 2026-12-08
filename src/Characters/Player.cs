@@ -8,11 +8,14 @@ namespace Badmageddon.Characters;
 /// throw it, kick things. G = debug hitscan ("smite") to test gore anywhere.
 ///
 /// Scene contract: "Visual" (faces +Z), "CameraPivot/SpringArm/Camera".
+/// Set <see cref="Model"/> to a generated BadCharacters GLB to replace the placeholder.
 /// The body itself never rotates; only Visual and CameraPivot do.
 /// </summary>
 [GlobalClass]
 public partial class Player : CharacterBody3D
 {
+    /// Generated BadCharacters model. Empty = placeholder capsule.
+    [Export] public PackedScene Model { get; set; }
     [Export] public float WalkSpeed { get; set; } = 5f;
     [Export] public float SprintSpeed { get; set; } = 9f;
     [Export] public float JumpVelocity { get; set; } = 6f;
@@ -28,6 +31,8 @@ public partial class Player : CharacterBody3D
     const uint SmiteMask = 0b111;
 
     Node3D _visual;
+    CharacterModel _model;
+    double _actionFor; // > 0 while a one-shot clip (kick, throw) plays
     Node3D _pivot;
     SpringArm3D _arm;
     Camera3D _camera;
@@ -39,12 +44,15 @@ public partial class Player : CharacterBody3D
     public override void _Ready()
     {
         _visual = GetNode<Node3D>("Visual");
+        _model = CharacterModel.Attach(_visual, Model);
         _pivot = GetNode<Node3D>("CameraPivot");
         _arm = GetNode<SpringArm3D>("CameraPivot/SpringArm");
         _camera = GetNode<Camera3D>("CameraPivot/SpringArm/Camera");
 
         _arm.AddExcludedObject(GetRid());
         _arm.Rotation = new Vector3(-0.3f, 0, 0);
+        var aim = AimFlat(); // start facing where the camera looks, not at the camera
+        _visual.Rotation = new Vector3(0, Mathf.Atan2(aim.X, aim.Z), 0);
         _gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
         Input.MouseMode = Input.MouseModeEnum.Captured;
     }
@@ -86,6 +94,25 @@ public partial class Player : CharacterBody3D
         if (Input.IsActionJustPressed("throw") && _held != null) Throw();
         if (Input.IsActionJustPressed("kick")) Kick();
         if (Input.IsActionJustPressed("smite")) Smite();
+    }
+
+    public override void _Process(double delta)
+    {
+        _actionFor -= delta;
+        if (_model == null || _actionFor > 0) return;
+
+        var flat = new Vector3(Velocity.X, 0, Velocity.Z).Length();
+        if (!IsOnFloor()) _model.Play(Velocity.Y > 0 ? "Jump" : "Fall");
+        else if (flat < 0.3f) _model.Play("Idle");
+        else if (flat < WalkSpeed * 0.6f) _model.Play("Walk");
+        else if (flat < WalkSpeed + 0.5f) _model.Play("Run");
+        else _model.Play("Sprint");
+    }
+
+    void PlayAction(string clip, float speed = 1.6f)
+    {
+        if (_model == null) return;
+        _actionFor = _model.Play(clip, blend: 0.05f, speed: speed, restart: true) / speed;
     }
 
     // -------------------------------------------------------------- movement
@@ -171,6 +198,7 @@ public partial class Player : CharacterBody3D
         var aim = -_camera.GlobalBasis.Z;
         body.LinearVelocity = (aim + Vector3.Up * 0.1f).Normalized() * ThrowSpeed;
         body.AngularVelocity = new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f) * 10f;
+        PlayAction("Punch");
     }
 
     void Drop()
@@ -205,6 +233,7 @@ public partial class Player : CharacterBody3D
             rb.LinearVelocity += dir * KickSpeed;
         }
         _visual.Rotation = new Vector3(0, Mathf.Atan2(forward.X, forward.Z), 0);
+        PlayAction("KickRightMid");
     }
 
     // ---------------------------------------------------------------- debug

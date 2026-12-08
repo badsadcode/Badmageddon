@@ -15,14 +15,21 @@ namespace Badmageddon.Characters;
 /// Physically a RigidBody3D with rotation locked while upright. "Ragdoll" is just
 /// unlocking rotation. Proper skeletal ragdolls arrive with BadCharacters models.
 ///
-/// Scene contract: children "Visual", "Visual/Body", "Visual/Head" (MeshInstance3D),
-/// visual faces +Z.
+/// Scene contract: child "Visual" (faces +Z). Either set <see cref="Model"/> to a generated
+/// BadCharacters GLB (animated), or leave it empty and keep the placeholder
+/// "Visual/Body" + "Visual/Head" meshes, tinted with ShirtColor / SkinColor.
 /// </summary>
 [GlobalClass]
 public partial class Pedestrian : RigidBody3D, IImpactSource
 {
     public enum State { Idle, Patrol, Panic, Knocked, Dead }
 
+    /// Generated BadCharacters model. Empty = placeholder capsule.
+    [Export] public PackedScene Model { get; set; }
+    /// Clip used when standing around ("Idle", "Talk"...).
+    [Export] public string IdleClip { get; set; } = "Idle";
+    /// Clip used when walking ("Walk", "WalkOld"...).
+    [Export] public string WalkClip { get; set; } = "Walk";
     [Export] public Color ShirtColor { get; set; } = new(0.35f, 0.55f, 0.9f);
     [Export] public Color SkinColor { get; set; } = new(1f, 0.8f, 0.66f);
     [Export] public Vector3 PatrolOffset { get; set; }
@@ -44,7 +51,9 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
     public bool IsDead => CurrentState == State.Dead;
 
     Node3D _visual;
-    MeshInstance3D _head;
+    CharacterModel _model;   // null = placeholder
+    MeshInstance3D _head;    // placeholder only
+    double _gettingUpFor;    // > 0 while the get-up clip plays
     Vector3 _home;
     bool _headingOut;
     Vector3 _desired;
@@ -60,9 +69,13 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
     public override void _Ready()
     {
         _visual = GetNode<Node3D>("Visual");
-        _head = GetNode<MeshInstance3D>("Visual/Head");
-        GetNode<MeshInstance3D>("Visual/Body").MaterialOverride = Paint(ShirtColor);
-        _head.MaterialOverride = Paint(SkinColor);
+        _model = CharacterModel.Attach(_visual, Model);
+        if (_model == null)
+        {
+            _head = GetNode<MeshInstance3D>("Visual/Head");
+            GetNode<MeshInstance3D>("Visual/Body").MaterialOverride = Paint(ShirtColor);
+            _head.MaterialOverride = Paint(SkinColor);
+        }
         _visual.Rotation = new Vector3(0, Mathf.DegToRad(FacingDegrees), 0);
 
         _home = GlobalPosition;
@@ -80,6 +93,7 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
     public override void _PhysicsProcess(double delta)
     {
         _hitCooldown -= delta;
+        _gettingUpFor -= delta;
 
         switch (CurrentState)
         {
@@ -99,6 +113,7 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
                 if (away.LengthSquared() < 0.01f) away = Vector3.Right;
                 _desired = away.Normalized() * RunSpeed;
                 if (_panicLeft <= 0) CurrentState = DefaultState;
+                if (_gettingUpFor > 0) _desired = Vector3.Zero;
                 break;
 
             case State.Knocked:
@@ -113,6 +128,29 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         }
 
         FaceDesired((float)delta);
+        Animate();
+    }
+
+    public override void _Process(double delta) => _model?.KeepHeadHidden();
+
+    void Animate()
+    {
+        if (_model == null) return;
+        switch (CurrentState)
+        {
+            case State.Knocked:
+                _model.Play("HitTorsoFront");
+                break;
+            case State.Dead:
+                break; // death clip already started in Die()
+            default:
+                if (_gettingUpFor > 0) break;
+                float speed = _desired.Length();
+                if (speed < 0.1f) _model.Play(CurrentState == State.Panic && _model.Has("IdleScared") ? "IdleScared" : IdleClip);
+                else if (CurrentState == State.Panic) _model.Play("Run");
+                else _model.Play(WalkClip);
+                break;
+        }
     }
 
     public override void _IntegrateForces(PhysicsDirectBodyState3D state)
@@ -202,6 +240,7 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         _standUpRequested = true;
         CurrentState = State.Panic;
         _panicLeft = 3.0;
+        if (_model != null) _gettingUpFor = _model.Play("GetUpFromBack", blend: 0.1f, restart: true);
     }
 
     void Die(Vector3 direction, float damage)
@@ -209,15 +248,27 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         CurrentState = State.Dead;
         LockRotation = false;
         GoreSystem.Burst(GlobalPosition + Vector3.Up * 0.8f, direction, 2.2f);
+        _model?.Play(GD.Randf() < 0.5f ? "DeathBackward" : "DeathForward", blend: 0.1f);
 
-        if (damage >= HeadPopDamage && _head.Visible)
-        {
-            var headAt = _head.GlobalPosition;
-            _head.Visible = false;
-            GoreSystem.Burst(headAt, Vector3.Up + direction.Normalized() * 0.5f, 3f);
-        }
+        if (damage >= HeadPopDamage) PopHead(direction);
 
         ApplyTorqueImpulse(RandomHorizontal() * 30f);
+    }
+
+    void PopHead(Vector3 direction)
+    {
+        Vector3? headAt = null;
+        if (_model != null && !_model.HeadHidden)
+        {
+            headAt = _model.HeadPosition;
+            _model.HideHead();
+        }
+        else if (_head != null && _head.Visible)
+        {
+            headAt = _head.GlobalPosition;
+            _head.Visible = false;
+        }
+        if (headAt is Vector3 at) GoreSystem.Burst(at, Vector3.Up + direction.Normalized() * 0.5f, 3f);
     }
 
     void OnMayhem(Vector3 position, float radius)

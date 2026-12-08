@@ -32,6 +32,22 @@ Godot --headless --path . res://scenes/maps/juniper_city.tscn -- --smoke
   removable roof and gives every mesh trimesh collision at load. Fine for testing; the
   proper level gets hand-made collision.
 
+## Characters
+
+Chibi characters come from [BadCharacters](https://github.com/badsadcode/BadCharacters) as GLBs
+(+ `.badchar.json` recipe + `manifest.json` per folder) in `assets/characters/chibi/`.
+Set a pedestrian's or the player's `Model` to one; `IdleClip` / `WalkClip` pick its clips
+(pensioners use `Talk` and `WalkOld`). Without a model they fall back to the placeholder capsule.
+Head pops squash the `Head` bone.
+
+Regenerate (from a BadCharacters checkout; same seeds give the same people):
+
+```
+npm run cli -- batch --count 6 --seed 1   --style chibi --theme casual --recipes --out <badmageddon>/assets/characters/chibi/townsfolk --clips Idle,Walk,Run,Sprint,Jump,WalkOld,WalkScared,IdleScared,DeathForward,DeathBackward,GetUpFromBack,GetUpFromFront,HitTorsoFront,Punch,SitIdle,Talk
+npm run cli -- batch --count 3 --seed 500 --style chibi --theme worker --recipes --out <badmageddon>/assets/characters/chibi/workers  --clips Idle,Walk,Run,Sprint,Jump,WalkOld,WalkScared,DeathForward,DeathBackward,GetUpFromBack,GetUpFromFront,HitTorsoFront,Punch,SitIdle,Talk
+npm run cli -- batch --count 1 --seed 900 --style chibi --theme casual --recipes --out <badmageddon>/assets/characters/chibi/player   --clips Idle,Walk,Run,Sprint,Jump,Fall,FallLand,Punch,KickRightMid,HitTorsoFront,DeathForward
+```
+
 ## Layout
 
 | Path | What |
@@ -53,5 +69,5 @@ Godot --headless --path . res://scenes/maps/juniper_city.tscn -- --smoke
 - Anything the player can pick up goes in the `grabbable` group; its main shape is named `Collision`.
 - Characters' visuals face +Z.
 - Damage comes from relative impact speed × √mass. Thrown pensioner into a wall = very dead.
-- Placeholder art everywhere. Characters will come from BadCharacters and guns from BadGun,
+- Placeholder props and maps. Guns will come from BadGun,
   as files (GLB + Noor Interchange manifest), never as code dependencies.
