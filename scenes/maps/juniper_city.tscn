@@ -13,6 +13,9 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="11_ped"]
 [ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/004_wren-rigsby.glb" id="m_wren2"]
 [ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/006_tor-lowpoly.glb" id="m_tor2"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol.tscn" id="w_pistol"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/smg.tscn" id="w_smg"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/rifle.tscn" id="w_rifle"]
 
 [node name="JuniperCity" type="Node3D"]
 
@@ -64,5 +67,16 @@ Model = ExtResource("m_wren2")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.5, 0.3, 12)
 Model = ExtResource("m_tor2")
 PatrolOffset = Vector3(0, 0, 20)
+
+[node name="Guns" type="Node3D" parent="."]
+
+[node name="Pistol0" parent="Guns" instance=ExtResource("w_pistol")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -51, 0.5, 29)
+
+[node name="Smg1" parent="Guns" instance=ExtResource("w_smg")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -53, 0.5, 27.5)
+
+[node name="Rifle2" parent="Guns" instance=ExtResource("w_rifle")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49, 0.5, 20)
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]

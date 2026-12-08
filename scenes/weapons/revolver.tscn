@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Props/Gun.cs" id="1_gun"]
+[ext_resource type="PackedScene" path="res://assets/weapons/BadGun_revolver_modern_2.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.0365, 0.1273, 0.1718)
+
+[node name="Revolver" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 2
+collision_mask = 7
+mass = 1.4
+script = ExtResource("1_gun")
+DisplayName = "Revolver"
+Hold = 0
+Ammo = 6
+Damage = 85.0
+Pellets = 1
+SpreadDegrees = 1.0
+FireInterval = 0.45
+Automatic = false
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0259, 0.0507)
+shape = SubResource("shape")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

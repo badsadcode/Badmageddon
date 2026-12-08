@@ -1,0 +1,548 @@
+{
+  "generator": "BadGun",
+  "version": "0.1.0",
+  "name": "BadGun_revolver_modern_2",
+  "recipe": {
+    "archetype": "revolver",
+    "style": "modern",
+    "seed": 2
+  },
+  "resolved": {
+    "params": {
+      "length": 0.741,
+      "bulk": 0.344,
+      "ornament": 0.121,
+      "detail": 0.546,
+      "smoothness": 0.755,
+      "wear": 0.337
+    },
+    "parts": {
+      "frame": "snub",
+      "cylinder": "plain",
+      "barrel": "snub",
+      "grip": "square",
+      "hammer": "bobbed",
+      "sight": "none"
+    },
+    "palette": "Desert"
+  },
+  "conventions": {
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z (muzzle direction)",
+    "left": "+X (the ejection port is on the right, -X)",
+    "origin": "Trigger hand on the pistol grip (SOCKET_Hand_Grip)",
+    "uv": "Two UV sets. Tiling: a physical unwrap, 1 UV unit = 0.25 m, for tiling textures and trim sheets (islands may overlap). Atlas: every surface packed once into the 0..1 square with uniform texel density and no overlaps, for hand painting, baking and unique texture sets. See \"uv\" for which set is which.",
+    "materials": "One shared material per semantic slot (MAT_<Slot>); names are stable across regenerations",
+    "sockets": "Empty nodes named SOCKET_*; their +Z axis is the socket forward direction"
+  },
+  "materials": [
+    {
+      "name": "MAT_Body",
+      "slot": "Body",
+      "def": {
+        "label": "cerakote FDE",
+        "color": "#8b7758",
+        "metallic": 0.35,
+        "roughness": 0.5955377636076301
+      },
+      "finish": "metal"
+    },
+    {
+      "name": "MAT_Barrel",
+      "slot": "Barrel",
+      "def": {
+        "label": "phosphate steel",
+        "color": "#202122",
+        "metallic": 0.9,
+        "roughness": 0.44274091874829025
+      },
+      "finish": "metal"
+    },
+    {
+      "name": "MAT_Grip",
+      "slot": "Grip",
+      "def": {
+        "label": "polymer, black",
+        "color": "#222120",
+        "metallic": 0,
+        "roughness": 0.8022629066526191
+      },
+      "finish": "polymer"
+    },
+    {
+      "name": "MAT_Magazine",
+      "slot": "Magazine",
+      "def": {
+        "label": "polymer, FDE",
+        "color": "#817151",
+        "metallic": 0,
+        "roughness": 0.6944063102813205
+      },
+      "finish": "polymer"
+    },
+    {
+      "name": "MAT_Detail",
+      "slot": "Detail",
+      "def": {
+        "label": "steel hardware",
+        "color": "#171718",
+        "metallic": 0.95,
+        "roughness": 0.4157767696554656
+      },
+      "finish": "metal"
+    }
+  ],
+  "components": [
+    {
+      "name": "Frame",
+      "kind": "frame",
+      "variant": "snub",
+      "parent": null,
+      "pivot": [
+        0,
+        0.0696,
+        0.0413
+      ],
+      "materials": [
+        "MAT_Body",
+        "MAT_Detail"
+      ],
+      "triangles": 580
+    },
+    {
+      "name": "Crane",
+      "kind": "crane",
+      "variant": "swing-out",
+      "parent": "Frame",
+      "pivot": [
+        0.0127,
+        0.0404,
+        0.0772
+      ],
+      "motion": {
+        "type": "rotate",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "range": [
+          0,
+          -1.55
+        ],
+        "purpose": "swing out to reload"
+      },
+      "materials": [
+        "MAT_Body",
+        "MAT_Detail"
+      ],
+      "triangles": 88
+    },
+    {
+      "name": "Trigger",
+      "kind": "trigger",
+      "variant": "blade",
+      "parent": "Frame",
+      "pivot": [
+        0,
+        0.0367,
+        0.0506
+      ],
+      "motion": {
+        "type": "rotate",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "range": [
+          0,
+          0.3
+        ],
+        "purpose": "fire"
+      },
+      "materials": [
+        "MAT_Detail"
+      ],
+      "triangles": 44
+    },
+    {
+      "name": "Cylinder",
+      "kind": "cylinder",
+      "variant": "plain",
+      "parent": "Crane",
+      "pivot": [
+        0,
+        0.0595,
+        0.0413
+      ],
+      "motion": {
+        "type": "rotate",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "range": [
+          0,
+          1.2566370614359172
+        ],
+        "purpose": "advance one chamber"
+      },
+      "materials": [
+        "MAT_Magazine",
+        "MAT_Detail"
+      ],
+      "triangles": 560
+    },
+    {
+      "name": "Barrel",
+      "kind": "barrel",
+      "variant": "snub",
+      "parent": "Frame",
+      "pivot": [
+        0,
+        0.0696,
+        0.0903
+      ],
+      "materials": [
+        "MAT_Barrel",
+        "MAT_Detail"
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "Grip",
+      "kind": "grip",
+      "variant": "square",
+      "parent": "Frame",
+      "pivot": [
+        0,
+        0.0327,
+        0.0286
+      ],
+      "materials": [
+        "MAT_Body",
+        "MAT_Grip",
+        "MAT_Detail"
+      ],
+      "triangles": 196
+    },
+    {
+      "name": "Hammer",
+      "kind": "hammer",
+      "variant": "bobbed",
+      "parent": "Frame",
+      "pivot": [
+        0,
+        0.0595,
+        0.0303
+      ],
+      "motion": {
+        "type": "rotate",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "range": [
+          0,
+          -0.5
+        ],
+        "purpose": "cock"
+      },
+      "materials": [
+        "MAT_Detail"
+      ],
+      "triangles": 92
+    }
+  ],
+  "sockets": [
+    {
+      "name": "SOCKET_Optic",
+      "parent": "Receiver",
+      "position": [
+        0,
+        0.0847,
+        0.0593
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Optic mount point on top of the weapon."
+    },
+    {
+      "name": "SOCKET_ADS",
+      "parent": "Receiver",
+      "position": [
+        0,
+        0.0862,
+        -0.0607
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Eye position when aiming down sights (place the camera here)."
+    },
+    {
+      "name": "SOCKET_Hand_Grip",
+      "parent": "Grip",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Shooting hand on the grip."
+    },
+    {
+      "name": "SOCKET_Hand_Support",
+      "parent": "Grip",
+      "position": [
+        0.02,
+        -0.01,
+        0.005
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Support hand wrapped around the shooting hand (left side)."
+    },
+    {
+      "name": "SOCKET_Muzzle",
+      "parent": "Barrel",
+      "position": [
+        0,
+        0.0696,
+        0.1366
+      ],
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "description": "Muzzle tip: projectiles, flashes, tracers."
+    },
+    {
+      "name": "SOCKET_Magazine",
+      "parent": "Crane",
+      "position": [
+        -0.0059,
+        0.0513,
+        0.0393
+      ],
+      "forward": [
+        0,
+        0,
+        -1
+      ],
+      "description": "Chamber loading point at the back of the cylinder (revolvers load through the cylinder, not a magazine)."
+    },
+    {
+      "name": "SOCKET_Eject",
+      "parent": "Crane",
+      "position": [
+        -0.02,
+        0.0595,
+        0.0473
+      ],
+      "forward": [
+        -1,
+        0.5,
+        -0.4
+      ],
+      "description": "Where spent casings come out (right side of the cylinder)."
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.0182,
+      -0.0378,
+      -0.0352
+    ],
+    "max": [
+      0.0182,
+      0.0896,
+      0.1366
+    ],
+    "size": [
+      0.0365,
+      0.1273,
+      0.1718
+    ]
+  },
+  "collision": {
+    "type": "box",
+    "center": [
+      0,
+      0.0259,
+      0.0507
+    ],
+    "size": [
+      0.0365,
+      0.1273,
+      0.1718
+    ]
+  },
+  "uv": {
+    "tiling": "TEXCOORD_0",
+    "atlas": "TEXCOORD_1",
+    "charts": 408,
+    "coverage": 0.778,
+    "texelsPerMeter": {
+      "1024": 3286,
+      "2048": 6572
+    },
+    "padding": 4
+  },
+  "animations": [
+    {
+      "name": "Fire",
+      "description": "Pull the trigger and fire one shot.",
+      "duration": 0.32,
+      "events": {
+        "shot": 0.06
+      },
+      "parts": [
+        "Trigger",
+        "Hammer",
+        "Cylinder"
+      ]
+    },
+    {
+      "name": "Reload",
+      "description": "Swing the cylinder out, eject and reload, swing it back in.",
+      "duration": 1.55,
+      "events": {
+        "open": 0.35,
+        "shellsIn": 0.9,
+        "close": 1.4
+      },
+      "parts": [
+        "Crane"
+      ]
+    },
+    {
+      "name": "Cock",
+      "description": "Thumb the hammer back (it stays cocked).",
+      "duration": 0.4,
+      "events": {
+        "cocked": 0.3
+      },
+      "parts": [
+        "Hammer"
+      ]
+    },
+    {
+      "name": "Spin",
+      "description": "Give the cylinder a flashy spin.",
+      "duration": 1.3,
+      "events": {},
+      "parts": [
+        "Cylinder"
+      ]
+    }
+  ],
+  "stats": {
+    "triangles": 1828,
+    "vertices": 2644,
+    "meshes": 7,
+    "primitives": 13,
+    "materials": 5
+  },
+  "loadout": {
+    "capacity": 5,
+    "slots": [
+      {
+        "slot": "optic",
+        "variant": "none",
+        "socket": "SOCKET_Optic",
+        "fixed": true,
+        "stats": {
+          "magnification": 1,
+          "adsTime": 1,
+          "sway": 1
+        }
+      }
+    ],
+    "note": "Suggested gameplay stats, a starting point to tune. Multipliers are relative to the bare weapon (1 = unchanged); times in seconds, reach in meters, damage on a 100 hp scale."
+  },
+  "measure": {
+    "bore": 0.0078,
+    "muzzle_od": 0.0156,
+    "receiver_width": 0.0254,
+    "handguard_height": 0.0156,
+    "top_rail": {
+      "from": [
+        0,
+        0.0847,
+        0.0203
+      ],
+      "to": [
+        0,
+        0.0847,
+        0.0803
+      ]
+    }
+  },
+  "interchange": {
+    "kind": "weapon",
+    "weapon": {
+      "family": "revolver",
+      "action": "revolver",
+      "feed": {
+        "type": "cylinder",
+        "capacity": 5,
+        "ammo": "pistol_357",
+        "detachable": false
+      },
+      "sights": {
+        "kind": "irons",
+        "magnification": 1
+      },
+      "mounts": {
+        "optic": "none",
+        "muzzle": "none",
+        "side": "none",
+        "underbarrel": "none",
+        "bayonet": "none"
+      },
+      "length": 0.1718,
+      "closest": {
+        "family": "pistol",
+        "action": "semi",
+        "feed_type": "internal",
+        "sights_kind": "irons"
+      },
+      "measure": {
+        "bore": 0.0078,
+        "muzzle_od": 0.0156,
+        "receiver_width": 0.0254,
+        "handguard_height": 0.0156,
+        "top_rail": {
+          "from": [
+            0,
+            0.0847,
+            0.0203
+          ],
+          "to": [
+            0,
+            0.0847,
+            0.0803
+          ]
+        }
+      }
+    }
+  }
+}

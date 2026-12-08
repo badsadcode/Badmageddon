@@ -11,6 +11,9 @@
 [ext_resource type="PackedScene" path="res://scenes/env/daylight.tscn" id="9_daylight"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="10_hud"]
 [ext_resource type="PackedScene" path="res://assets/characters/chibi/townsfolk/002_kit-elbows.glb" id="m_kit"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/pistol.tscn" id="w_pistol"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/shotgun.tscn" id="w_shotgun"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/revolver.tscn" id="w_revolver"]
 
 [sub_resource type="StandardMaterial3D" id="grass"]
 albedo_color = Color(0.45, 0.7, 0.35, 1)
@@ -196,5 +199,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.17, -5.5)
 ShirtColor = Color(0.95, 0.8, 0.25, 1)
 FacingDegrees = 180.0
 Model = ExtResource("m_kit")
+
+[node name="Guns" type="Node3D" parent="."]
+
+[node name="Pistol0" parent="Guns" instance=ExtResource("w_pistol")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0.3, 0)
+
+[node name="Shotgun1" parent="Guns" instance=ExtResource("w_shotgun")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, 0.3, -1)
+
+[node name="Revolver2" parent="Guns" instance=ExtResource("w_revolver")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0.4, 6.5)
 
 [node name="HUD" parent="." instance=ExtResource("10_hud")]

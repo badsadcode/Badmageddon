@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Props/Gun.cs" id="1_gun"]
+[ext_resource type="PackedScene" path="res://assets/weapons/BadGun_smg_scrap_4.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.0927, 0.306, 0.7629)
+
+[node name="SMG" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 2
+collision_mask = 7
+mass = 2.8
+script = ExtResource("1_gun")
+DisplayName = "SMG"
+Hold = 1
+Ammo = 20
+Damage = 20.0
+Pellets = 1
+SpreadDegrees = 4.0
+FireInterval = 0.08
+Automatic = true
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0009, -0.0177, 0.1989)
+shape = SubResource("shape")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

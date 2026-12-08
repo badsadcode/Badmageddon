@@ -14,7 +14,7 @@ Open the folder in Godot 4.7.2 mono and press Play, or:
 Godot --path .
 ```
 
-Controls: WASD, Shift sprint, Space jump, E grab/drop, LMB throw, F kick,
+Controls: WASD, Shift sprint, Space jump, E grab/drop (or pick up a gun), LMB throw (or fire), F kick,
 G smite (debug gore at the crosshair), R reset street, Esc free mouse.
 
 Smoke test (headless; exit code 0 = someone got hurt and blood landed). Add a scene path to test another map:
@@ -48,12 +48,39 @@ npm run cli -- batch --count 3 --seed 500 --style chibi --theme worker --recipes
 npm run cli -- batch --count 1 --seed 900 --style chibi --theme casual --recipes --out <badmageddon>/assets/characters/chibi/player   --clips Idle,Walk,Run,Sprint,Jump,Fall,FallLand,Punch,KickRightMid,HitTorsoFront,DeathForward
 ```
 
+## Guns
+
+Weapons come from [BadGun](https://github.com/badsadcode/BadGun) (`.glb` + manifest + `.noor.json`
++ recipe per gun) in `assets/weapons/`, wrapped as props in `scenes/weapons/` (`Gun.cs`). The
+collision box comes from each manifest; ammo, damage, spread and fire rate are ours.
+
+Ammo is scarce on purpose and there's no reloading. E picks a gun up, LMB fires, and once it's empty
+LMB throws it (a thrown gun hurts like any prop). Gunshots panic everyone within 25 m.
+
+| Gun | BadGun recipe | Ammo | Damage | Notes |
+|---|---|---|---|---|
+| Pistol | `--archetype pistol --style modern --seed 3` | 8 | 45 | |
+| Revolver | `--archetype revolver --style modern --seed 2` | 6 | 85 | |
+| Shotgun | `--archetype shotgun --style scrap --seed 1` | 4 | 8 × 22 | wide spread |
+| SMG | `--archetype smg --style scrap --seed 4` | 20 | 20 | automatic |
+| Rifle | `--archetype rifle --style modern --seed 7` | 10 | 60 | |
+
+BadGun puts the origin on the grip with +Z toward the muzzle, the same as BadCharacters'
+`Socket_RightHand_Weapon`, so equipping is a plain reparent. The player's armed clips
+(`Pistol*` / `Rifle*` Ready, ReadyWalk, Run, Sprint, Aim) only exist when BadCharacters generates
+the character holding a weapon, so `player/001_gus-rigsby_pistol.glb` and `_rifle.glb` are the same
+character (seed 900) exported holding the pistol / rifle above; `Player.ExtraClips` merges their
+clips into the main model. Their `.badchar.json` recipes include the weapon. The BadCharacters CLI
+can't set a weapon outside factions yet, so these two were exported with a small script calling
+`generateCharacter` + `exportGlb` with `recipe.weapon` set.
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `src/Core` | Bootstrap autoload (input map, reset), `GameEvents` bus, `IImpactSource`, smoke test |
 | `src/Props/Prop.cs` | Any loose physics object. Remembers pre-step velocity for impact damage |
+| `src/Props/Gun.cs` | BadGun weapon prop: equip, hitscan fire, tracers, muzzle flash |
 | `src/Characters` | `Player` (grab/throw/kick) and `Pedestrian` (idle/patrol/panic/knocked/dead) |
 | `src/World/CityMap.cs` | Makes an imported blockout GLB playable (hide nodes, trimesh collision) |
 | `src/Gore` | `GoreSystem` autoload: red cube particle clouds + raycast blood decals |
@@ -69,5 +96,5 @@ npm run cli -- batch --count 1 --seed 900 --style chibi --theme casual --recipes
 - Anything the player can pick up goes in the `grabbable` group; its main shape is named `Collision`.
 - Characters' visuals face +Z.
 - Damage comes from relative impact speed × √mass. Thrown pensioner into a wall = very dead.
-- Placeholder props and maps. Guns will come from BadGun,
+- Placeholder props and maps. Characters and guns come from BadCharacters and BadGun,
   as files (GLB + Noor Interchange manifest), never as code dependencies.

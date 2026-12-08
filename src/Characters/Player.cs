@@ -1,11 +1,14 @@
+using Badmageddon.Core;
 using Badmageddon.Gore;
+using Badmageddon.Props;
 using Godot;
 
 namespace Badmageddon.Characters;
 
 /// <summary>
 /// Third-person chibi menace. Walk, jump, grab anything in the "grabbable" group,
-/// throw it, kick things. G = debug hitscan ("smite") to test gore anywhere.
+/// throw it, kick things. Pick up a <see cref="Gun"/> with E: LMB fires it, and once it's empty
+/// LMB throws it. G = debug hitscan ("smite") to test gore anywhere.
 ///
 /// Scene contract: "Visual" (faces +Z), "CameraPivot/SpringArm/Camera".
 /// Set <see cref="Model"/> to a generated BadCharacters GLB to replace the placeholder.
@@ -16,6 +19,8 @@ public partial class Player : CharacterBody3D
 {
     /// Generated BadCharacters model. Empty = placeholder capsule.
     [Export] public PackedScene Model { get; set; }
+    /// More exports of the same character whose clips get merged in (the pistol and rifle sets).
+    [Export] public Godot.Collections.Array<PackedScene> ExtraClips { get; set; } = [];
     [Export] public float WalkSpeed { get; set; } = 5f;
     [Export] public float SprintSpeed { get; set; } = 9f;
     [Export] public float JumpVelocity { get; set; } = 6f;
@@ -42,6 +47,10 @@ public partial class Player : CharacterBody3D
     Pedestrian _heldPerson;    // ...or a person (steered by their HoldBody: capsule or ragdoll chest)
     Vector3 _heldAnchor;       // local point on the held body that we carry it by
 
+    Gun _gun;                  // in the right hand, separate from whatever else we carry
+    double _aimFor;            // > 0 shortly after a shot: hold the aim pose
+    Node3D _placeholderHand;   // where a gun sits without a model
+
     bool Holding => _heldProp != null || _heldPerson != null;
     PhysicsBody3D HeldBody => _heldPerson?.HoldBody ?? (PhysicsBody3D)_heldProp;
 
@@ -49,6 +58,7 @@ public partial class Player : CharacterBody3D
     {
         _visual = GetNode<Node3D>("Visual");
         _model = CharacterModel.Attach(_visual, Model);
+        foreach (var clips in ExtraClips) _model?.AddClipsFrom(clips);
         _pivot = GetNode<Node3D>("CameraPivot");
         _arm = GetNode<SpringArm3D>("CameraPivot/SpringArm");
         _camera = GetNode<Camera3D>("CameraPivot/SpringArm/Camera");
@@ -92,10 +102,12 @@ public partial class Player : CharacterBody3D
 
         if (Input.IsActionJustPressed("grab"))
         {
-            if (Holding) Drop();
+            if (_gun != null) DropGun(throwIt: false);
+            else if (Holding) Drop();
             else TryGrab();
         }
-        if (Input.IsActionJustPressed("throw") && Holding) Throw();
+        if (_gun != null) HandleGun();
+        else if (Input.IsActionJustPressed("throw") && Holding) Throw();
         if (Input.IsActionJustPressed("kick")) Kick();
         if (Input.IsActionJustPressed("smite")) Smite();
     }
@@ -103,14 +115,24 @@ public partial class Player : CharacterBody3D
     public override void _Process(double delta)
     {
         _actionFor -= delta;
+        _aimFor -= delta;
         if (_model == null || _actionFor > 0) return;
 
         var flat = new Vector3(Velocity.X, 0, Velocity.Z).Length();
-        if (!IsOnFloor()) _model.Play(Velocity.Y > 0 ? "Jump" : "Fall");
-        else if (flat < 0.3f) _model.Play("Idle");
-        else if (flat < WalkSpeed * 0.6f) _model.Play("Walk");
-        else if (flat < WalkSpeed + 0.5f) _model.Play("Run");
-        else _model.Play("Sprint");
+        if (!IsOnFloor()) { _model.Play(Velocity.Y > 0 ? "Jump" : "Fall"); return; }
+
+        // Armed: the Pistol* / Rifle* versions of the same moves.
+        string armed = _gun == null ? "" : _gun.Hold == Gun.HoldStyle.Pistol ? "Pistol" : "Rifle";
+        if (flat < 0.3f) PlayArmed(armed, _aimFor > 0 ? "Aim" : "Ready", "Idle");
+        else if (flat < WalkSpeed * 0.6f) PlayArmed(armed, "ReadyWalk", "Walk");
+        else if (flat < WalkSpeed + 0.5f) PlayArmed(armed, "Run", "Run");
+        else PlayArmed(armed, "Sprint", "Sprint");
+    }
+
+    void PlayArmed(string armed, string armedClip, string plainClip)
+    {
+        if (armed != "" && _model.Has(armed + armedClip)) _model.Play(armed + armedClip);
+        else _model.Play(plainClip);
     }
 
     void PlayAction(string clip, float speed = 1.6f)
@@ -141,7 +163,7 @@ public partial class Player : CharacterBody3D
         MoveAndSlide();
         PushBodies();
 
-        var face = Holding ? AimFlat() : wish;
+        var face = Holding || _gun != null ? AimFlat() : wish;
         if (face.LengthSquared() > 1e-3f)
         {
             float yaw = Mathf.Atan2(face.X, face.Z);
@@ -175,6 +197,11 @@ public partial class Player : CharacterBody3D
             if (d < bestDistance) { best = rb; bestDistance = d; }
         }
 
+        if (best is Gun gun)
+        {
+            EquipGun(gun);
+            return;
+        }
         if (best is Pedestrian person)
         {
             person.SetHeld(true); // goes limp: from here on we steer the ragdoll's chest
@@ -257,6 +284,80 @@ public partial class Player : CharacterBody3D
         }
         _visual.Rotation = new Vector3(0, Mathf.Atan2(forward.X, forward.Z), 0);
         PlayAction("KickRightMid");
+    }
+
+    // ------------------------------------------------------------------ guns
+
+    public Gun Gun => _gun;
+
+    /// <summary>Puts a gun in the right hand (also used by the smoke test).</summary>
+    public void EquipGun(Gun gun)
+    {
+        _gun = gun;
+        gun.Equip(_model?.WeaponSocket ?? PlaceholderHand());
+        GameEvents.RaiseAmmoChanged(gun.DisplayName, gun.Ammo);
+    }
+
+    void HandleGun()
+    {
+        bool pressed = Input.IsActionJustPressed("throw");
+        if (_gun.Empty)
+        {
+            if (pressed) DropGun(throwIt: true); // no reloads: it's a brick now
+            return;
+        }
+        if (pressed || (_gun.Automatic && Input.IsActionPressed("throw"))) Shoot();
+    }
+
+    void Shoot()
+    {
+        // Bullets leave the muzzle but go where the crosshair points.
+        var from = _camera.GlobalPosition;
+        var forward = -_camera.GlobalBasis.Z;
+        var query = PhysicsRayQueryParameters3D.Create(from, from + forward * _gun.Range, 0b1111, [GetRid()]);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        ShootAt(hit.Count > 0 ? hit["position"].AsVector3() : from + forward * _gun.Range);
+    }
+
+    /// <summary>Fires the held gun at a world point, turning to face it. False if unarmed, empty or cycling.</summary>
+    public bool ShootAt(Vector3 target)
+    {
+        if (_gun == null || !_gun.FireAt(target, [GetRid()])) return false;
+        _aimFor = 1.0;
+        var aim = target - GlobalPosition;
+        aim.Y = 0;
+        if (aim.LengthSquared() > 1e-4f) _visual.Rotation = new Vector3(0, Mathf.Atan2(aim.X, aim.Z), 0);
+        GameEvents.RaiseAmmoChanged(_gun.DisplayName, _gun.Ammo);
+        return true;
+    }
+
+    void DropGun(bool throwIt)
+    {
+        var gun = _gun;
+        _gun = null;
+        gun.Unequip(GetTree().CurrentScene);
+        AddCollisionExceptionWith(gun);
+        GetTree().CreateTimer(0.3).Timeout += () =>
+        {
+            if (IsInstanceValid(gun)) RemoveCollisionExceptionWith(gun);
+        };
+
+        if (throwIt)
+        {
+            gun.LinearVelocity = (-_camera.GlobalBasis.Z + Vector3.Up * 0.1f).Normalized() * ThrowSpeed;
+            gun.AngularVelocity = new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f) * 15f;
+            PlayAction("Punch");
+        }
+        else gun.LinearVelocity = Velocity + AimFlat();
+        GameEvents.RaiseAmmoChanged(null, 0);
+    }
+
+    Node3D PlaceholderHand()
+    {
+        if (_placeholderHand != null) return _placeholderHand;
+        _placeholderHand = new Node3D { Name = "GunHand", Position = new Vector3(-0.25f, 0.75f, 0.3f) };
+        _visual.AddChild(_placeholderHand);
+        return _placeholderHand;
     }
 
     // ---------------------------------------------------------------- debug

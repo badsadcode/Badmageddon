@@ -14,7 +14,11 @@ namespace Badmageddon.Characters;
 public sealed class CharacterModel
 {
     static readonly HashSet<string> Looping =
-        ["Idle", "Walk", "Run", "Sprint", "WalkOld", "WalkScared", "IdleScared", "SitIdle", "Talk", "Fall"];
+        ["Idle", "Walk", "Run", "Sprint", "WalkOld", "WalkScared", "IdleScared", "SitIdle", "Talk", "Fall",
+         "PistolAim", "PistolReady", "PistolReadyWalk", "PistolRun", "PistolSprint",
+         "RifleAim", "RifleReady", "RifleReadyWalk", "RifleRun", "RifleSprint"];
+
+    const string WeaponSocketName = "Socket_RightHand_Weapon";
 
     const string HeadBone = "Head";
     const float HiddenScale = 0.001f;
@@ -25,6 +29,9 @@ public sealed class CharacterModel
     string _current;
 
     public bool HeadHidden { get; private set; }
+
+    /// <summary>BadCharacters' oriented weapon mount in the right fist (grip origin, +Z muzzle).</summary>
+    public Node3D WeaponSocket { get; private set; }
 
     /// <summary>Replaces everything under <paramref name="visual"/> (placeholder meshes) with the model.
     /// Returns null when no model is set, so callers keep their placeholder.</summary>
@@ -46,11 +53,35 @@ public sealed class CharacterModel
         _anim = root.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().FirstOrDefault();
         _skeleton = root.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault();
         if (_skeleton != null) _headBone = _skeleton.FindBone(HeadBone);
+        WeaponSocket = root.FindChild(WeaponSocketName, true, false) as Node3D;
+        SetLooping();
+    }
 
+    void SetLooping()
+    {
         if (_anim == null) return;
         foreach (var name in _anim.GetAnimationList())
             if (Looping.Contains(name))
                 _anim.GetAnimation(name).LoopMode = Animation.LoopModeEnum.Linear;
+    }
+
+    /// <summary>Copies clips from another export of the SAME character (same seed, so the same
+    /// skeleton and node paths) into this model. BadCharacters bakes weapon clips around the one
+    /// weapon a character holds, so the pistol set and the rifle set come from separate exports.</summary>
+    public void AddClipsFrom(PackedScene other)
+    {
+        if (_anim == null || other == null) return;
+        var donor = other.Instantiate();
+        var donorAnim = donor.FindChildren("*", "AnimationPlayer", true, false).OfType<AnimationPlayer>().FirstOrDefault();
+        if (donorAnim != null)
+        {
+            var library = _anim.GetAnimationLibrary("");
+            foreach (var name in donorAnim.GetAnimationList())
+                if (!_anim.HasAnimation(name))
+                    library.AddAnimation(name, donorAnim.GetAnimation(name));
+        }
+        donor.Free();
+        SetLooping();
     }
 
     public bool Has(string clip) => _anim != null && _anim.HasAnimation(clip);

@@ -13,4 +13,9 @@ public static class GameEvents
     public static event Action<Vector3, float> Mayhem;
 
     public static void RaiseMayhem(Vector3 position, float radius) => Mayhem?.Invoke(position, radius);
+
+    /// <summary>The player's gun (name, ammo left) changed. Name null = unarmed.</summary>
+    public static event Action<string, int> AmmoChanged;
+
+    public static void RaiseAmmoChanged(string gun, int ammo) => AmmoChanged?.Invoke(gun, ammo);
 }

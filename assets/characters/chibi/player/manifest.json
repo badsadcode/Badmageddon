@@ -1,6 +1,6 @@
 {
   "generator": "BadCharacters",
-  "made": "2026-12-08T22:27:03.259Z",
+  "made": "2026-12-08T22:56:57.134Z",
   "options": {
     "count": 1,
     "seed": 900,
@@ -22,7 +22,17 @@
       "Punch",
       "KickRightMid",
       "HitTorsoFront",
-      "DeathForward"
+      "DeathForward",
+      "PistolAim",
+      "PistolReady",
+      "PistolReadyWalk",
+      "PistolRun",
+      "PistolSprint",
+      "RifleAim",
+      "RifleReady",
+      "RifleReadyWalk",
+      "RifleRun",
+      "RifleSprint"
     ],
     "categories": [],
     "recipes": true
@@ -37,8 +47,8 @@
       "theme": "casual",
       "height": 1.295,
       "triangles": 2600,
-      "clips": 11,
-      "kb": 252
+      "clips": 13,
+      "kb": 266
     }
   ]
 }

@@ -114,6 +114,8 @@
       "Run",
       "Jump",
       "Punch",
+      "RifleAim",
+      "RifleReady",
       "Sprint",
       "KickRightMid",
       "Fall",

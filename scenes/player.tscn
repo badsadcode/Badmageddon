@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://src/Characters/Player.cs" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/characters/chibi/player/001_gus-rigsby.glb" id="m_gus"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/player/001_gus-rigsby_pistol.glb" id="m_gus_pistol"]
+[ext_resource type="PackedScene" path="res://assets/characters/chibi/player/001_gus-rigsby_rifle.glb" id="m_gus_rifle"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.32
@@ -39,6 +41,7 @@ collision_layer = 4
 collision_mask = 7
 script = ExtResource("1_player")
 Model = ExtResource("m_gus")
+ExtraClips = Array[PackedScene]([ExtResource("m_gus_pistol"), ExtResource("m_gus_rifle")])
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.675, 0)
