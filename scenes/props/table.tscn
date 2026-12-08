@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Props/Prop.cs" id="1_prop"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.55, 0.38, 0.25, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="board_mat"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="top"]
+material = SubResource("wood")
+size = Vector3(1, 0.06, 0.8)
+
+[sub_resource type="BoxMesh" id="leg"]
+material = SubResource("wood")
+size = Vector3(0.06, 0.7, 0.06)
+
+[sub_resource type="BoxMesh" id="board"]
+material = SubResource("board_mat")
+size = Vector3(0.4, 0.02, 0.4)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 0.75, 0.8)
+
+[node name="Table" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 2
+collision_mask = 7
+mass = 15.0
+script = ExtResource("1_prop")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("shape")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("top")
+
+[node name="Board" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+mesh = SubResource("board")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.35, 0.32)
+mesh = SubResource("leg")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.35, 0.32)
+mesh = SubResource("leg")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.35, -0.32)
+mesh = SubResource("leg")
+
+[node name="Leg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0.35, -0.32)
+mesh = SubResource("leg")

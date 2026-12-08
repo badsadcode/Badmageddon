@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="1_ped"]
+[ext_resource type="PackedScene" path="res://scenes/characters/dog.tscn" id="2_dog"]
+
+[node name="DogWalker" type="Node3D"]
+
+[node name="Walker" parent="." instance=ExtResource("1_ped")]
+ShirtColor = Color(0.2, 0.65, 0.65, 1)
+PatrolOffset = Vector3(60, 0, 0)
+WalkSpeed = 1.3
+
+[node name="Dog" parent="." instance=ExtResource("2_dog")]
+position = Vector3(0.6, 0, 0.8)
+PatrolOffset = Vector3(60, 0, 0)
+WalkSpeed = 1.3

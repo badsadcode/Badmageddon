@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Characters/Pedestrian.cs" id="1_ped"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.3, 0.6, 0.8)
+
+[sub_resource type="BoxMesh" id="body"]
+size = Vector3(0.25, 0.25, 0.5)
+
+[sub_resource type="SphereMesh" id="head"]
+radius = 0.15
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="eye_mat"]
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+roughness = 0.15
+
+[sub_resource type="SphereMesh" id="eye"]
+material = SubResource("eye_mat")
+radius = 0.03
+height = 0.06
+
+[node name="Dog" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 4
+collision_mask = 7
+mass = 12.0
+script = ExtResource("1_ped")
+ShirtColor = Color(0.55, 0.36, 0.2, 1)
+SkinColor = Color(0.65, 0.45, 0.28, 1)
+RunSpeed = 6.0
+Health = 40.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.1)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0.3)
+mesh = SubResource("head")
+
+[node name="EyeL" type="MeshInstance3D" parent="Visual/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.04, 0.13)
+mesh = SubResource("eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Visual/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.04, 0.13)
+mesh = SubResource("eye")

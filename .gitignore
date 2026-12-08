@@ -1,0 +1,13 @@
+# Godot
+.godot/
+.import/
+export_presets.cfg
+*.translation
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+mono_crash.*.json
+data_*/

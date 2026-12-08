@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Props/Prop.cs" id="1_prop"]
+
+[sub_resource type="StandardMaterial3D" id="green"]
+albedo_color = Color(0.18, 0.42, 0.3, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="body"]
+material = SubResource("green")
+top_radius = 0.3
+bottom_radius = 0.26
+height = 0.9
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.3
+height = 0.9
+
+[node name="Bin" type="RigidBody3D" groups=["grabbable"]]
+collision_layer = 2
+collision_mask = 7
+mass = 5.0
+script = ExtResource("1_prop")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("body")

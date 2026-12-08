@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/props/table.tscn" id="1_table"]
+[ext_resource type="PackedScene" path="res://scenes/props/chair.tscn" id="2_chair"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="3_ped"]
+[ext_resource type="PackedScene" path="res://scenes/props/bin.tscn" id="4_bin"]
+
+[node name="ChessPensioners" type="Node3D"]
+
+[node name="Table" parent="." instance=ExtResource("1_table")]
+
+[node name="ChairA" parent="." instance=ExtResource("2_chair")]
+position = Vector3(0, 0, -0.65)
+
+[node name="ChairB" parent="." instance=ExtResource("2_chair")]
+position = Vector3(0, 0, 0.65)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="PensionerGrey" parent="." instance=ExtResource("3_ped")]
+position = Vector3(0.75, 0, -0.75)
+ShirtColor = Color(0.55, 0.56, 0.6, 1)
+SkinColor = Color(0.98, 0.82, 0.74, 1)
+FacingDegrees = -30.0
+WalkSpeed = 0.7
+RunSpeed = 2.8
+Health = 60.0
+
+[node name="PensionerPurple" parent="." instance=ExtResource("3_ped")]
+position = Vector3(-0.75, 0, 0.75)
+ShirtColor = Color(0.55, 0.33, 0.72, 1)
+SkinColor = Color(0.96, 0.8, 0.7, 1)
+FacingDegrees = 150.0
+WalkSpeed = 0.7
+RunSpeed = 3.2
+Health = 60.0
+
+[node name="Bin" parent="." instance=ExtResource("4_bin")]
+position = Vector3(1.6, 0, 0.9)

@@ -1,0 +1,250 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/vignettes/chess_pensioners.tscn" id="2_chess"]
+[ext_resource type="PackedScene" path="res://scenes/vignettes/road_workers.tscn" id="3_workers"]
+[ext_resource type="PackedScene" path="res://scenes/vignettes/dog_walker.tscn" id="4_dog"]
+[ext_resource type="PackedScene" path="res://scenes/props/chair.tscn" id="5_chair"]
+[ext_resource type="PackedScene" path="res://scenes/props/bin.tscn" id="6_bin"]
+[ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="7_crate"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="8_ped"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.36, 0.56, 0.86, 1)
+sky_horizon_color = Color(0.86, 0.8, 0.72, 1)
+ground_bottom_color = Color(0.32, 0.3, 0.27, 1)
+ground_horizon_color = Color(0.86, 0.8, 0.72, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 2.5
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.45, 0.7, 0.35, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="asphalt"]
+albedo_color = Color(0.24, 0.24, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="pavement"]
+albedo_color = Color(0.78, 0.75, 0.7, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="paint"]
+albedo_color = Color(0.95, 0.95, 0.9, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="pink"]
+albedo_color = Color(0.95, 0.66, 0.7, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mint"]
+albedo_color = Color(0.62, 0.88, 0.76, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="butter"]
+albedo_color = Color(1, 0.88, 0.56, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="powder"]
+albedo_color = Color(0.62, 0.76, 0.95, 1)
+roughness = 0.8
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 35, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Street" type="Node3D" parent="."]
+
+[node name="Ground" type="CSGBox3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(160, 1, 160)
+material = SubResource("grass")
+
+[node name="Road" type="CSGBox3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+use_collision = true
+size = Vector3(160, 0.02, 8)
+material = SubResource("asphalt")
+
+[node name="LaneLine" type="CSGBox3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.021, 0)
+size = Vector3(160, 0.005, 0.15)
+material = SubResource("paint")
+
+[node name="SidewalkNorth" type="CSGBox3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -5.5)
+use_collision = true
+size = Vector3(160, 0.16, 3)
+material = SubResource("pavement")
+
+[node name="SidewalkSouth" type="CSGBox3D" parent="Street"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 5.5)
+use_collision = true
+size = Vector3(160, 0.16, 3)
+material = SubResource("pavement")
+
+[node name="Buildings" type="Node3D" parent="Street"]
+
+[node name="N1" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 4, -11)
+use_collision = true
+size = Vector3(14, 8, 8)
+material = SubResource("pink")
+
+[node name="N2" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 6, -11)
+use_collision = true
+size = Vector3(16, 12, 8)
+material = SubResource("mint")
+
+[node name="N3" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.5, -11)
+use_collision = true
+size = Vector3(14, 7, 8)
+material = SubResource("butter")
+
+[node name="N4" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5, -11)
+use_collision = true
+size = Vector3(16, 10, 8)
+material = SubResource("powder")
+
+[node name="N5" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 4.5, -11)
+use_collision = true
+size = Vector3(14, 9, 8)
+material = SubResource("pink")
+
+[node name="N6" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 3, -11)
+use_collision = true
+size = Vector3(16, 6, 8)
+material = SubResource("mint")
+
+[node name="S1" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 4.5, 11)
+use_collision = true
+size = Vector3(16, 9, 8)
+material = SubResource("butter")
+
+[node name="S2" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 3.5, 11)
+use_collision = true
+size = Vector3(14, 7, 8)
+material = SubResource("powder")
+
+[node name="S3" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.5, 11)
+use_collision = true
+size = Vector3(16, 11, 8)
+material = SubResource("pink")
+
+[node name="S4" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 11)
+use_collision = true
+size = Vector3(14, 8, 8)
+material = SubResource("mint")
+
+[node name="S5" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 5, 11)
+use_collision = true
+size = Vector3(16, 10, 8)
+material = SubResource("butter")
+
+[node name="S6" type="CSGBox3D" parent="Street/Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 3.5, 11)
+use_collision = true
+size = Vector3(14, 7, 8)
+material = SubResource("powder")
+
+[node name="GoreCollision" type="GPUParticlesCollisionHeightField3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+size = Vector3(160, 30, 160)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 1.5)
+
+[node name="Vignettes" type="Node3D" parent="."]
+
+[node name="ChessPensioners" parent="Vignettes" instance=ExtResource("2_chess")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.17, 5.5)
+
+[node name="RoadWorkers" parent="Vignettes" instance=ExtResource("3_workers")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.03, -1.8)
+
+[node name="DogWalker" parent="Vignettes" instance=ExtResource("4_dog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.17, -5.6)
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="Chair1" parent="Loose" instance=ExtResource("5_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.17, 5.2)
+
+[node name="Chair2" parent="Loose" instance=ExtResource("5_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.2, 0.17, 5.9)
+
+[node name="Bin1" parent="Loose" instance=ExtResource("6_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.17, 6.4)
+
+[node name="Bin2" parent="Loose" instance=ExtResource("6_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.17, -6.4)
+
+[node name="CrateA" parent="Loose" instance=ExtResource("7_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.03, 1.2)
+
+[node name="CrateB" parent="Loose" instance=ExtResource("7_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.64, 1.2)
+
+[node name="Bystander" parent="Loose" instance=ExtResource("8_ped")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.17, -5.5)
+ShirtColor = Color(0.95, 0.8, 0.25, 1)
+FacingDegrees = 180.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Crosshair" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -14.0
+offset_right = 10.0
+offset_bottom = 14.0
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 700.0
+offset_bottom = 80.0
+text = "WASD move · Shift sprint · Space jump · E grab/drop · LMB throw · F kick
+G smite (debug gore) · R reset street · Esc free mouse"
