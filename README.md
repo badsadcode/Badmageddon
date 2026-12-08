@@ -17,11 +17,20 @@ Godot --path .
 Controls: WASD, Shift sprint, Space jump, E grab/drop, LMB throw, F kick,
 G smite (debug gore at the crosshair), R reset street, Esc free mouse.
 
-Smoke test (headless; exit code 0 = someone got hurt and blood landed):
+Smoke test (headless; exit code 0 = someone got hurt and blood landed). Add a scene path to test another map:
 
 ```
 Godot --headless --path . -- --smoke
+Godot --headless --path . res://scenes/maps/juniper_city.tscn -- --smoke
 ```
+
+## Maps
+
+- `scenes/maps/test_street.tscn`: default. Tiny CSG greybox street.
+- `scenes/maps/juniper_city.tscn`: test/blockout map built from the Spark export
+  `assets/maps/juniper/Juniper-City-Expansion.glb` (~450 × 250 m). `CityMap` hides the mall's
+  removable roof and gives every mesh trimesh collision at load. Fine for testing; the
+  proper level gets hand-made collision.
 
 ## Layout
 
@@ -30,10 +39,13 @@ Godot --headless --path . -- --smoke
 | `src/Core` | Bootstrap autoload (input map, reset), `GameEvents` bus, `IImpactSource`, smoke test |
 | `src/Props/Prop.cs` | Any loose physics object. Remembers pre-step velocity for impact damage |
 | `src/Characters` | `Player` (grab/throw/kick) and `Pedestrian` (idle/patrol/panic/knocked/dead) |
+| `src/World/CityMap.cs` | Makes an imported blockout GLB playable (hide nodes, trimesh collision) |
 | `src/Gore` | `GoreSystem` autoload: red cube particle clouds + raycast blood decals |
 | `scenes/props` | Chair, table, bin, crate, cone, dump truck |
 | `scenes/vignettes` | Self-contained little scenes: chess pensioners, road workers, dog walker |
-| `scenes/main.tscn` | Greybox test street (CSG) |
+| `scenes/maps` | Playable maps (see above) |
+| `scenes/env/daylight.tscn` | Shared sky, sun and environment |
+| `scenes/ui/hud.tscn` | Crosshair + controls help |
 
 ## Conventions
 

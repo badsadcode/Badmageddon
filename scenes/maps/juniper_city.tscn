@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/maps/juniper/Juniper-City-Expansion.glb" id="1_glb"]
+[ext_resource type="Script" path="res://src/World/CityMap.cs" id="2_citymap"]
+[ext_resource type="PackedScene" path="res://scenes/env/daylight.tscn" id="3_daylight"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" path="res://scenes/vignettes/chess_pensioners.tscn" id="6_chess"]
+[ext_resource type="PackedScene" path="res://scenes/vignettes/dog_walker.tscn" id="7_dog"]
+[ext_resource type="PackedScene" path="res://scenes/props/chair.tscn" id="8_chair"]
+[ext_resource type="PackedScene" path="res://scenes/props/bin.tscn" id="9_bin"]
+[ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="10_crate"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pedestrian.tscn" id="11_ped"]
+
+[node name="JuniperCity" type="Node3D"]
+
+[node name="Daylight" parent="." instance=ExtResource("3_daylight")]
+
+[node name="Juniper" type="Node3D" parent="."]
+script = ExtResource("2_citymap")
+
+[node name="Model" parent="Juniper" instance=ExtResource("1_glb")]
+
+[node name="GoreCollision" type="GPUParticlesCollisionHeightField3D" parent="."]
+size = Vector3(60, 40, 60)
+follow_camera_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("5_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0.5, 30)
+
+[node name="Vignettes" type="Node3D" parent="."]
+
+[node name="ChessPensioners" parent="Vignettes" instance=ExtResource("6_chess")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.5, 0.3, 29.5)
+
+[node name="DogWalker" parent="Vignettes" instance=ExtResource("7_dog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.3, 50.5)
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="Chair1" parent="Loose" instance=ExtResource("8_chair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0.3, 27)
+
+[node name="Chair2" parent="Loose" instance=ExtResource("8_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -48, 0.3, 28)
+
+[node name="Bin1" parent="Loose" instance=ExtResource("9_bin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.3, 25)
+
+[node name="CrateA" parent="Loose" instance=ExtResource("10_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 0.3, 31)
+
+[node name="CrateB" parent="Loose" instance=ExtResource("10_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 0.95, 31)
+
+[node name="Bystander" parent="Loose" instance=ExtResource("11_ped")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.3, 22)
+ShirtColor = Color(0.95, 0.8, 0.25, 1)
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]

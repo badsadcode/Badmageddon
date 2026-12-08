@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.46, 0.63, 0.86, 1)
+sky_horizon_color = Color(0.9, 0.84, 0.76, 1)
+ground_bottom_color = Color(0.55, 0.5, 0.42, 1)
+ground_horizon_color = Color(0.9, 0.84, 0.76, 1)
+sky_energy_multiplier = 1.2
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.88, 0.76, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 1.4
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.4
+ssil_enabled = true
+ssil_radius = 4.0
+ssil_intensity = 1.2
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+
+[node name="Daylight" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, 35, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.4
+light_angular_distance = 1.5
+shadow_enabled = true
+shadow_opacity = 0.85
+directional_shadow_max_distance = 80.0

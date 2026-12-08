@@ -28,11 +28,15 @@ public partial class SmokeTest : Node
         {
             _thrown = true;
             var peds = scene.FindChildren("*", "", true, false).OfType<Pedestrian>().ToList();
-            var crate = scene.FindChild("CrateA", true, false) as RigidBody3D;
-            _victim = peds.OrderBy(p => p.GlobalPosition.DistanceTo(crate.GlobalPosition)).First();
-            GD.Print($"[smoke] {peds.Count} pedestrians. Throwing CrateA at {_victim.Name}.");
+            var camera = GetViewport().GetCamera3D();
+            var origin = camera?.GlobalPosition ?? Vector3.Zero;
+            _victim = peds.OrderBy(p => p.GlobalPosition.DistanceTo(origin)).First();
+            GD.Print($"[smoke] {peds.Count} pedestrians. Throwing a crate at {_victim.Name}.");
 
-            var from = _victim.GlobalPosition + new Vector3(-3, 1, 0);
+            var crate = GD.Load<PackedScene>("res://scenes/props/crate.tscn").Instantiate<RigidBody3D>();
+            scene.AddChild(crate);
+            // From above and slightly to the side: ground-level throws get blocked by map clutter.
+            var from = _victim.GlobalPosition + new Vector3(-1.5f, 3f, 0);
             crate.GlobalPosition = from;
             crate.LinearVelocity = (_victim.GlobalPosition + Vector3.Up * 0.8f - from).Normalized() * 22f;
         }

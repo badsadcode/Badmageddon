@@ -7,7 +7,8 @@ namespace Badmageddon.Gore;
 /// Autoload "Gore". Call <see cref="Burst"/> from anywhere, including physics callbacks.
 ///
 /// A burst is two things:
-///  1. A juicy cloud of little red cubes (one-shot GPU particles that land and settle
+///  1. A juicy cloud of flat red squares, Quake 1 style (one-shot GPU particles,
+///     camera-facing unshaded quads, that land and settle
 ///     thanks to the GPUParticlesCollisionHeightField3D in the level).
 ///  2. Spatter: a handful of raycasts from the burst point; every hit gets a blood Decal,
 ///     placed after a short delay so it lands roughly when the cubes would.
@@ -19,11 +20,11 @@ public partial class GoreSystem : Node
 {
     public static GoreSystem Instance { get; private set; }
 
-    [Export] public int MaxDecals { get; set; } = 400;
-    [Export] public int MaxActiveBursts { get; set; } = 32;
+    [Export] public int MaxDecals { get; set; } = 600;
+    [Export] public int MaxActiveBursts { get; set; } = 40;
 
     const uint SpatterMask = 0b011;   // world + props (not characters)
-    const float CubeSize = 0.07f;
+    const float SquareSize = 0.12f;
     const float DropletSpeed = 10f;   // used only to time decal arrival
 
     readonly record struct Request(Vector3 Position, Vector3 Direction, float Intensity);
@@ -31,7 +32,7 @@ public partial class GoreSystem : Node
     readonly Queue<Request> _pending = new();
     readonly Queue<Decal> _decals = new();
     ParticleProcessMaterial _processTemplate;
-    BoxMesh _cube;
+    QuadMesh _square;
     Texture2D[] _splats;
     int _activeBursts;
 
@@ -49,7 +50,7 @@ public partial class GoreSystem : Node
     public override void _Ready()
     {
         _processTemplate = BuildProcessMaterial();
-        _cube = BuildCube();
+        _square = BuildSquare();
         _splats = SplatTextures.Generate(count: 4, size: 128, seed: 1337);
     }
 
@@ -81,19 +82,20 @@ public partial class GoreSystem : Node
         var mat = (ParticleProcessMaterial)_processTemplate.Duplicate();
         mat.Direction = (dir + Vector3.Up * 0.5f).Normalized();
         float punch = Mathf.Sqrt(r.Intensity);
-        mat.InitialVelocityMin = 2.0f * punch;
-        mat.InitialVelocityMax = 7.5f * punch;
+        mat.InitialVelocityMin = 3.0f * punch;
+        mat.InitialVelocityMax = 10f * punch;
 
         var particles = new GpuParticles3D
         {
-            Amount = Mathf.Clamp((int)(70 * r.Intensity), 16, 400),
-            Lifetime = 2.5,
+            Amount = Mathf.Clamp((int)(140 * r.Intensity), 40, 600),
+            Lifetime = 3.5,
             OneShot = true,
             Explosiveness = 0.92f,
             Randomness = 0.5f,
             ProcessMaterial = mat,
-            DrawPass1 = _cube,
-            CollisionBaseSize = CubeSize,
+            DrawPass1 = _square,
+            CollisionBaseSize = SquareSize,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             VisibilityAabb = new Aabb(new Vector3(-10, -10, -10), new Vector3(20, 20, 20)),
         };
 
@@ -111,8 +113,8 @@ public partial class GoreSystem : Node
     void SpawnSpatter(Node3D scene, PhysicsDirectSpaceState3D space, Request r)
     {
         var dir = SafeNormal(r.Direction);
-        int rays = Mathf.Clamp((int)(5 + 8 * r.Intensity), 4, 30);
-        float reach = 2.5f + 2.5f * r.Intensity;
+        int rays = Mathf.Clamp((int)(8 + 12 * r.Intensity), 6, 45);
+        float reach = 3.5f + 3.5f * r.Intensity;
 
         for (int i = 0; i < rays; i++)
         {
@@ -125,7 +127,7 @@ public partial class GoreSystem : Node
             var normal = hit["normal"].AsVector3();
             // Blood on a chair should leave with the chair.
             Node3D parent = hit["collider"].AsGodotObject() is RigidBody3D body ? body : scene;
-            float size = (float)GD.RandRange(0.35, 1.0) * Mathf.Sqrt(r.Intensity);
+            float size = (float)GD.RandRange(0.6, 1.6) * Mathf.Sqrt(r.Intensity);
             double delay = at.DistanceTo(r.Position) / DropletSpeed;
 
             GetTree().CreateTimer(delay).Timeout += () =>
@@ -178,13 +180,13 @@ public partial class GoreSystem : Node
         return new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
-            EmissionSphereRadius = 0.12f,
-            Spread = 45f,
+            EmissionSphereRadius = 0.2f,
+            Spread = 60f,
             Gravity = new Vector3(0, -16f, 0),
             DampingMin = 0.5f,
             DampingMax = 2f,
-            ScaleMin = 0.5f,
-            ScaleMax = 1.6f,
+            ScaleMin = 0.6f,
+            ScaleMax = 2.4f,
             ScaleCurve = new CurveTexture { Curve = shrink },
             ColorInitialRamp = new GradientTexture1D { Gradient = blood },
             CollisionMode = ParticleProcessMaterial.CollisionModeEnum.Rigid,
@@ -194,13 +196,15 @@ public partial class GoreSystem : Node
         };
     }
 
-    static BoxMesh BuildCube() => new()
+    /// Flat, unshaded, always facing the camera: the Quake 1 particle look.
+    static QuadMesh BuildSquare() => new()
     {
-        Size = Vector3.One * CubeSize,
+        Size = Vector2.One * SquareSize,
         Material = new StandardMaterial3D
         {
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
             VertexColorUseAsAlbedo = true,
-            Roughness = 0.25f,   // wet highlights = juicy
         },
     };
 

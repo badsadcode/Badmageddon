@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Badmageddon"
 config/description="Slapstick chibi mayhem on foot. Everything is a weapon."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/maps/test_street.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
