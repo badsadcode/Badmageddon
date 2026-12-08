@@ -28,7 +28,7 @@ public partial class Player : CharacterBody3D
     [Export] public float PushStrength { get; set; } = 2f;
 
     const string GrabbableGroup = "grabbable";
-    const uint SmiteMask = 0b111;
+    const uint SmiteMask = 0b1111; // world, props, characters, ragdolls
 
     Node3D _visual;
     CharacterModel _model;
@@ -38,8 +38,12 @@ public partial class Player : CharacterBody3D
     Camera3D _camera;
     float _gravity;
 
-    RigidBody3D _held;
-    Vector3 _heldAnchor; // local point on the held body that we carry it by
+    RigidBody3D _heldProp;     // holding a prop...
+    Pedestrian _heldPerson;    // ...or a person (steered by their HoldBody: capsule or ragdoll chest)
+    Vector3 _heldAnchor;       // local point on the held body that we carry it by
+
+    bool Holding => _heldProp != null || _heldPerson != null;
+    PhysicsBody3D HeldBody => _heldPerson?.HoldBody ?? (PhysicsBody3D)_heldProp;
 
     public override void _Ready()
     {
@@ -88,10 +92,10 @@ public partial class Player : CharacterBody3D
 
         if (Input.IsActionJustPressed("grab"))
         {
-            if (_held != null) Drop();
+            if (Holding) Drop();
             else TryGrab();
         }
-        if (Input.IsActionJustPressed("throw") && _held != null) Throw();
+        if (Input.IsActionJustPressed("throw") && Holding) Throw();
         if (Input.IsActionJustPressed("kick")) Kick();
         if (Input.IsActionJustPressed("smite")) Smite();
     }
@@ -137,7 +141,7 @@ public partial class Player : CharacterBody3D
         MoveAndSlide();
         PushBodies();
 
-        var face = _held != null ? AimFlat() : wish;
+        var face = Holding ? AimFlat() : wish;
         if (face.LengthSquared() > 1e-3f)
         {
             float yaw = Mathf.Atan2(face.X, face.Z);
@@ -151,7 +155,7 @@ public partial class Player : CharacterBody3D
         for (int i = 0; i < GetSlideCollisionCount(); i++)
         {
             var c = GetSlideCollision(i);
-            if (c.GetCollider() is RigidBody3D rb && rb != _held)
+            if (c.GetCollider() is RigidBody3D rb && rb != _heldProp && rb != _heldPerson)
                 rb.ApplyImpulse(-c.GetNormal() * PushStrength, c.GetPosition() - rb.GlobalPosition);
         }
     }
@@ -167,46 +171,61 @@ public partial class Player : CharacterBody3D
         foreach (var node in GetTree().GetNodesInGroup(GrabbableGroup))
         {
             if (node is not RigidBody3D rb) continue;
-            float d = rb.ToGlobal(AnchorOf(rb)).DistanceTo(probe);
+            float d = PointOf(rb).DistanceTo(probe);
             if (d < bestDistance) { best = rb; bestDistance = d; }
         }
 
-        if (best == null) return;
-        _held = best;
-        _heldAnchor = AnchorOf(best);
-        AddCollisionExceptionWith(best);
-        if (best is Pedestrian p) p.SetHeld(true);
+        if (best is Pedestrian person)
+        {
+            person.SetHeld(true); // goes limp: from here on we steer the ragdoll's chest
+            _heldPerson = person;
+            _heldAnchor = Vector3.Zero;
+        }
+        else if (best != null)
+        {
+            _heldProp = best;
+            _heldAnchor = AnchorOf(best);
+        }
+        else return;
+
+        AddCollisionExceptionWith(HeldBody);
     }
 
     void UpdateHeld()
     {
-        if (_held == null) return;
-        if (!IsInstanceValid(_held)) { _held = null; return; }
+        if (!Holding) return;
+        var body = HeldBody;
+        if (!IsInstanceValid(body)) { _heldProp = null; _heldPerson = null; return; }
 
         var target = GlobalPosition + Vector3.Up * 1.2f + AimFlat() * 1.3f;
-        var to = target - _held.ToGlobal(_heldAnchor);
+        var to = target - body.ToGlobal(_heldAnchor);
         if (to.Length() > 3f) { Drop(); return; }
 
-        _held.LinearVelocity = to * 15f;
-        _held.AngularVelocity *= 0.8f;
+        SetVelocity(body, to * 15f);
     }
 
     void Throw()
     {
-        var body = _held;
+        var prop = _heldProp;
+        var person = _heldPerson;
         Drop();
-        var aim = -_camera.GlobalBasis.Z;
-        body.LinearVelocity = (aim + Vector3.Up * 0.1f).Normalized() * ThrowSpeed;
-        body.AngularVelocity = new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f) * 10f;
+        var velocity = (-_camera.GlobalBasis.Z + Vector3.Up * 0.1f).Normalized() * ThrowSpeed;
+        if (person != null) person.Fling(velocity);
+        else
+        {
+            prop.LinearVelocity = velocity;
+            prop.AngularVelocity = new Vector3(GD.Randf() - 0.5f, GD.Randf() - 0.5f, GD.Randf() - 0.5f) * 10f;
+        }
         PlayAction("Punch");
     }
 
     void Drop()
     {
-        var body = _held;
-        _held = null;
+        var body = HeldBody;
+        _heldPerson?.SetHeld(false);
+        _heldProp = null;
+        _heldPerson = null;
         if (body == null || !IsInstanceValid(body)) return;
-        if (body is Pedestrian p) p.SetHeld(false);
 
         // Let it clear us before it can collide with us again.
         GetTree().CreateTimer(0.3).Timeout += () =>
@@ -225,12 +244,16 @@ public partial class Player : CharacterBody3D
 
         foreach (var node in GetTree().GetNodesInGroup(GrabbableGroup))
         {
-            if (node is not RigidBody3D rb || rb == _held) continue;
-            var anchor = rb.ToGlobal(AnchorOf(rb));
-            if (anchor.DistanceTo(probe) > KickRange) continue;
+            if (node is not RigidBody3D rb || rb == _heldProp || rb == _heldPerson) continue;
+            var at = PointOf(rb);
+            if (at.DistanceTo(probe) > KickRange) continue;
 
-            if (rb is Pedestrian p) p.TakeHit(KickDamage, anchor, dir); // knocks first, so the shove sticks
-            rb.LinearVelocity += dir * KickSpeed;
+            if (rb is Pedestrian p)
+            {
+                p.TakeHit(KickDamage, at, dir); // knocks first, so the shove lands on the ragdoll
+                p.Shove(dir * KickSpeed);
+            }
+            else rb.LinearVelocity += dir * KickSpeed;
         }
         _visual.Rotation = new Vector3(0, Mathf.Atan2(forward.X, forward.Z), 0);
         PlayAction("KickRightMid");
@@ -247,7 +270,8 @@ public partial class Player : CharacterBody3D
         if (hit.Count == 0) return;
 
         var at = hit["position"].AsVector3();
-        if (hit["collider"].AsGodotObject() is Pedestrian p) p.TakeHit(200f, at, forward);
+        var person = hit["collider"].AsGodotObject() is Node n ? Pedestrian.FromCollider(n) : null;
+        if (person != null) person.TakeHit(200f, at, forward);
         else GoreSystem.Burst(at, hit["normal"].AsVector3(), 1.5f);
     }
 
@@ -257,4 +281,22 @@ public partial class Player : CharacterBody3D
 
     static Vector3 AnchorOf(RigidBody3D rb) =>
         rb.GetNodeOrNull<CollisionShape3D>("Collision")?.Position ?? Vector3.Zero;
+
+    /// Where a grabbable thing is: a person's grab point (ragdoll aware), else the prop's main shape.
+    static Vector3 PointOf(RigidBody3D rb) => rb is Pedestrian p ? p.GrabPoint : rb.ToGlobal(AnchorOf(rb));
+
+    static void SetVelocity(PhysicsBody3D body, Vector3 velocity)
+    {
+        switch (body)
+        {
+            case RigidBody3D rb:
+                rb.LinearVelocity = velocity;
+                rb.AngularVelocity *= 0.8f;
+                break;
+            case PhysicalBone3D bone:
+                bone.LinearVelocity = velocity;
+                bone.AngularVelocity *= 0.8f;
+                break;
+        }
+    }
 }

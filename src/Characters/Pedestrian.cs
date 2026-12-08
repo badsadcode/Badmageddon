@@ -9,11 +9,13 @@ namespace Badmageddon.Characters;
 ///  - Idle: stands at home (walks back there after a scare).
 ///  - Patrol: walks between home and home + PatrolOffset.
 ///  - Panic: runs away from the last mayhem for a few seconds.
-///  - Knocked: tumbles around, gets back up when it stops rolling.
-///  - Dead: stays a tumbling prop, still leaks when thrown around.
+///  - Knocked: ragdoll, gets back up (from back or front) once it comes to rest.
+///  - Dead: ragdoll for good, still leaks when thrown around.
 ///
-/// Physically a RigidBody3D with rotation locked while upright. "Ragdoll" is just
-/// unlocking rotation. Proper skeletal ragdolls arrive with BadCharacters models.
+/// Upright, it's a RigidBody3D capsule with rotation locked. With a BadCharacters model it goes
+/// limp as a real skeletal <see cref="Ragdoll"/>: the capsule freezes and stops colliding, and
+/// impacts are read from sudden velocity changes of the ragdoll's bones. Without a model
+/// (placeholder, dog) "ragdoll" is the capsule tumbling with rotation unlocked.
 ///
 /// Scene contract: child "Visual" (faces +Z). Either set <see cref="Model"/> to a generated
 /// BadCharacters GLB (animated), or leave it empty and keep the placeholder
@@ -45,13 +47,26 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
     const float HeadPopDamage = 70f;
     const float PanicRadius = 14f;
     const double HitCooldown = 0.15;
+    const float RagdollImpactThreshold = 6f; // sudden m/s change of a bone before it hurts
+    const float RagdollDamageScale = 8f;
+    const uint CharacterLayer = 0b0100;
+    const uint CharacterMask = 0b0111;
 
     public State CurrentState { get; private set; }
     public Vector3 PreStepVelocity { get; private set; }
     public bool IsDead => CurrentState == State.Dead;
+    public bool IsRagdoll => _ragdoll?.Active == true;
+
+    /// <summary>Where to grab / kick this person: the ragdoll's chest, or the capsule's middle.</summary>
+    public Vector3 GrabPoint => IsRagdoll ? _ragdoll.Center : ToGlobal(new Vector3(0, 0.675f, 0));
+
+    /// <summary>The physics body to steer when carrying this person.</summary>
+    public PhysicsBody3D HoldBody => IsRagdoll ? _ragdoll.Core : this;
 
     Node3D _visual;
     CharacterModel _model;   // null = placeholder
+    Ragdoll _ragdoll;        // null = placeholder (capsule tumbles instead)
+    Vector3 _standUpAt;
     MeshInstance3D _head;    // placeholder only
     double _gettingUpFor;    // > 0 while the get-up clip plays
     Vector3 _home;
@@ -76,6 +91,7 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
             GetNode<MeshInstance3D>("Visual/Body").MaterialOverride = Paint(ShirtColor);
             _head.MaterialOverride = Paint(SkinColor);
         }
+        _ragdoll = _model?.BuildRagdoll(Mass);
         _visual.Rotation = new Vector3(0, Mathf.DegToRad(FacingDegrees), 0);
 
         _home = GlobalPosition;
@@ -119,13 +135,15 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
             case State.Knocked:
                 _desired = Vector3.Zero;
                 _knockedFor += delta;
-                if (!_held && _knockedFor > 3.0 && LinearVelocity.Length() < 0.6f) StandUp();
+                if (!_held && _knockedFor > 2.5 && RestingSpeed() < 0.5f) StandUp();
                 break;
 
             case State.Dead:
                 _desired = Vector3.Zero;
                 break;
         }
+
+        if (IsRagdoll) SenseRagdollImpacts();
 
         FaceDesired((float)delta);
         Animate();
@@ -139,10 +157,9 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         switch (CurrentState)
         {
             case State.Knocked:
-                _model.Play("HitTorsoFront");
-                break;
             case State.Dead:
-                break; // death clip already started in Die()
+                if (_ragdoll == null) _model.Play(IsDead ? "DeathBackward" : "HitTorsoFront");
+                break; // with a ragdoll, physics is the animation
             default:
                 if (_gettingUpFor > 0) break;
                 float speed = _desired.Length();
@@ -160,7 +177,8 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         if (_standUpRequested)
         {
             _standUpRequested = false;
-            state.Transform = new Transform3D(Basis.Identity, state.Transform.Origin + Vector3.Up * 0.4f);
+            state.Transform = new Transform3D(Basis.Identity, _standUpAt);
+            state.LinearVelocity = Vector3.Zero;
             state.AngularVelocity = Vector3.Zero;
         }
 
@@ -179,16 +197,41 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         GoreSystem.Burst(point, direction, Mathf.Clamp(damage / 50f, 0.3f, 2f));
         GameEvents.RaiseMayhem(point, PanicRadius);
 
-        if (!wasAlive) return;
-        if (Health <= 0) Die(direction, damage);
-        else if (damage >= KnockDamage) Knock();
+        // Big hits shove the body: a crate to the face should send you somewhere.
+        var push = SafeNormal(direction) * Mathf.Clamp(damage * 0.08f, 1f, 8f);
+        if (!wasAlive) { _ragdoll?.AddVelocity(push * 0.5f); return; }
+        if (Health <= 0) Die(direction, damage, push);
+        else if (damage >= KnockDamage) Knock(push);
     }
 
     /// <summary>Called by the player when picked up / let go.</summary>
     public void SetHeld(bool held)
     {
         _held = held;
-        if (held && CurrentState != State.Dead) Knock();
+        if (held && CurrentState != State.Dead) Knock(Vector3.Zero);
+        if (held) _knockedFor = 0;
+    }
+
+    /// <summary>Adds velocity to the whole body (kicks).</summary>
+    public void Shove(Vector3 velocity)
+    {
+        if (IsRagdoll) _ragdoll.AddVelocity(velocity);
+        else LinearVelocity += velocity;
+    }
+
+    /// <summary>Sets the whole body's velocity (throws).</summary>
+    public void Fling(Vector3 velocity)
+    {
+        if (IsRagdoll) _ragdoll.SetVelocity(velocity);
+        else LinearVelocity = velocity;
+    }
+
+    /// <summary>The pedestrian a collider belongs to: the capsule itself or one of its ragdoll bones.</summary>
+    public static Pedestrian FromCollider(Node collider)
+    {
+        for (var n = collider; n != null; n = n.GetParent())
+            if (n is Pedestrian p) return p;
+        return null;
     }
 
     void OnBodyEntered(Node body)
@@ -222,37 +265,88 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
             ? (GlobalPosition + Vector3.Up * 0.8f + n.GlobalPosition) * 0.5f
             : GlobalPosition + Vector3.Up * 0.6f;
 
-        TakeHit(damage, point, spray);
+        // Going limp adds and removes physics bodies: not allowed mid-flush, so defer.
+        Callable.From(() => TakeHit(damage, point, spray)).CallDeferred();
     }
 
-    void Knock()
+    // ------------------------------------------------------------- ragdolling
+
+    void Knock(Vector3 push)
     {
         if (IsDead) return;
         CurrentState = State.Knocked;
         _knockedFor = 0;
-        LockRotation = false;
-        ApplyTorqueImpulse(RandomHorizontal() * 20f);
+        GoLimp(push, torque: 20f);
     }
+
+    void GoLimp(Vector3 push, float torque)
+    {
+        if (_ragdoll == null)
+        {
+            LockRotation = false;
+            LinearVelocity += push;
+            ApplyTorqueImpulse(RandomHorizontal() * torque);
+            return;
+        }
+        if (_ragdoll.Active) { _ragdoll.AddVelocity(push); return; }
+
+        _model.Pause();
+        Freeze = true;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        _ragdoll.Start(PreStepVelocity + push);
+    }
+
+    /// While limp, impacts come from bones suddenly changing speed (wall, floor, flying chair).
+    void SenseRagdollImpacts()
+    {
+        var (deltaV, bone, before) = _ragdoll.SampleImpact();
+        if (bone == null || deltaV < RagdollImpactThreshold || _hitCooldown > 0) return;
+        TakeHit((deltaV - RagdollImpactThreshold) * RagdollDamageScale, bone.GlobalPosition, before);
+    }
+
+    float RestingSpeed() => _ragdoll != null ? _ragdoll.Speed : LinearVelocity.Length();
 
     void StandUp()
     {
-        LockRotation = true;
-        _standUpRequested = true;
         CurrentState = State.Panic;
         _panicLeft = 3.0;
-        if (_model != null) _gettingUpFor = _model.Play("GetUpFromBack", blend: 0.1f, restart: true);
+        LockRotation = true;
+        _standUpRequested = true;
+
+        if (_ragdoll == null)
+        {
+            _standUpAt = GlobalPosition + Vector3.Up * 0.4f;
+            return;
+        }
+
+        // Get up where the body ended up, facing the way the get-up clip expects.
+        bool faceUp = _ragdoll.FaceUp;
+        var headDir = _ragdoll.HeadDirection;
+        _standUpAt = GroundBelow(_ragdoll.HipsPosition);
+        _ragdoll.Stop();
+        Freeze = false;
+        CollisionLayer = CharacterLayer;
+        CollisionMask = CharacterMask;
+
+        var facing = faceUp ? -headDir : headDir; // sit up toward the feet / push up toward the head
+        _visual.Rotation = new Vector3(0, Mathf.Atan2(facing.X, facing.Z), 0);
+        _gettingUpFor = _model.Play(faceUp ? "GetUpFromBack" : "GetUpFromFront", blend: 0.05f, restart: true);
     }
 
-    void Die(Vector3 direction, float damage)
+    Vector3 GroundBelow(Vector3 from)
+    {
+        var query = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 0.5f, from + Vector3.Down * 3f, 0b0011);
+        var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+        return hit.Count > 0 ? hit["position"].AsVector3() + Vector3.Up * 0.02f : from;
+    }
+
+    void Die(Vector3 direction, float damage, Vector3 push)
     {
         CurrentState = State.Dead;
-        LockRotation = false;
         GoreSystem.Burst(GlobalPosition + Vector3.Up * 0.8f, direction, 2.2f);
-        _model?.Play(GD.Randf() < 0.5f ? "DeathBackward" : "DeathForward", blend: 0.1f);
-
+        GoLimp(push, torque: 30f);
         if (damage >= HeadPopDamage) PopHead(direction);
-
-        ApplyTorqueImpulse(RandomHorizontal() * 30f);
     }
 
     void PopHead(Vector3 direction)
@@ -261,6 +355,7 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
         if (_model != null && !_model.HeadHidden)
         {
             headAt = _model.HeadPosition;
+            _ragdoll?.DetachHead();
             _model.HideHead();
         }
         else if (_head != null && _head.Visible)
@@ -297,6 +392,8 @@ public partial class Pedestrian : RigidBody3D, IImpactSource
     }
 
     static Vector3 Flat(Vector3 v) => new(v.X, 0, v.Z);
+
+    static Vector3 SafeNormal(Vector3 v) => v.LengthSquared() > 1e-6f ? v.Normalized() : Vector3.Up;
 
     static Vector3 RandomHorizontal() =>
         Vector3.Right.Rotated(Vector3.Up, GD.Randf() * Mathf.Tau);

@@ -55,6 +55,16 @@ public sealed class CharacterModel
 
     public bool Has(string clip) => _anim != null && _anim.HasAnimation(clip);
 
+    /// <summary>Builds a ragdoll on this model's skeleton (null if it isn't a humanoid rig).</summary>
+    public Ragdoll BuildRagdoll(float totalMass) => _skeleton == null ? null : Ragdoll.Build(_skeleton, totalMass);
+
+    /// <summary>Freeze the current clip (the ragdoll drives the body meanwhile).</summary>
+    public void Pause()
+    {
+        _anim?.Pause();
+        _current = null;
+    }
+
     /// <summary>Plays a clip unless it's already playing (or <paramref name="restart"/>).
     /// One-shot clips hold their last frame. Returns the clip length in seconds (0 if missing).</summary>
     public float Play(string clip, float blend = 0.2f, float speed = 1f, bool restart = false)

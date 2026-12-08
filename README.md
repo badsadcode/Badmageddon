@@ -65,7 +65,7 @@ npm run cli -- batch --count 1 --seed 900 --style chibi --theme casual --recipes
 
 ## Conventions
 
-- Physics layers: 1 world, 2 props, 3 characters.
+- Physics layers: 1 world, 2 props, 3 characters (upright capsules), 4 ragdolls (built at runtime on the BadCharacters skeleton by `Ragdoll`).
 - Anything the player can pick up goes in the `grabbable` group; its main shape is named `Collision`.
 - Characters' visuals face +Z.
 - Damage comes from relative impact speed × √mass. Thrown pensioner into a wall = very dead.

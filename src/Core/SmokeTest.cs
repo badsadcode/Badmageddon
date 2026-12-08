@@ -46,7 +46,7 @@ public partial class SmokeTest : Node
             crate.LinearVelocity = (_victim.GlobalPosition + Vector3.Up * 0.8f - from).Normalized() * 22f;
         }
 
-        if (_thrown && _t > 4.0)
+        if (_thrown && _t > 5.0)
         {
             int decals = scene.FindChildren("*", "", true, false).OfType<Decal>().Count();
             int clouds = scene.FindChildren("*", "", true, false).OfType<GpuParticles3D>().Count();
@@ -54,7 +54,7 @@ public partial class SmokeTest : Node
             var skeleton = _smitten.FindChildren("*", "Skeleton3D", true, false).OfType<Skeleton3D>().FirstOrDefault();
             int head = skeleton?.FindBone("Head") ?? -1;
             bool headless = head < 0 || skeleton.GetBonePoseScale(head).X < 0.01f; // placeholder or popped
-            GD.Print($"[smoke] smitten head popped={headless}");
+            GD.Print($"[smoke] smitten head popped={headless} ragdoll={_smitten.IsRagdoll} | victim ragdoll={_victim.IsRagdoll}");
             bool ok = _victim.Health < 100f && _smitten.IsDead && headless && decals > 0;
             GD.Print(ok ? "[smoke] PASS" : "[smoke] FAIL");
             GetTree().Quit(ok ? 0 : 1);
